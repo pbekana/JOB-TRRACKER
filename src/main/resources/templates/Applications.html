@@ -40,6 +40,7 @@
                   <h2 id="username" class="hidden"  >John Doe</h2>
                   <p id="userBio"  class="hidden">Web Developer</p>
                   <button onclick="editProfile()" id="prof-btn"  class="hidden">Edit Profile</button>
+                  <button type="button" onclick="window.jtAuth && window.jtAuth.logout()">Logout</button>
                </div>
            </div>
         </div>
@@ -97,7 +98,7 @@
 
                     <div class="padding">
                         <label for="resume-upload"></label>
-                        <input type="file" id="resume-upload" placeholder="Upload resume">
+                        <input type="file" id="resume-upload" accept=".pdf,.doc,.docx,.txt,.rtf" placeholder="Upload resume">
                     </div>
                 </div>
             </div>
@@ -110,7 +111,7 @@
 
                     <div class="padding">
                         <label for="cover-upload"></label>
-                        <input type="file" id="cover-upload">
+                        <input type="file" id="cover-upload" accept=".pdf,.doc,.docx,.txt,.rtf">
                     </div>
                 </div>
             </div>
@@ -173,20 +174,60 @@
                 </div>
             </div>
 
-            <div class="ten-container">
+            <div class="kanban-opt" style="padding: 8px 16px; display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" id="create-kanban-card">
+                <label for="create-kanban-card">Also create a linked Kanban card</label>
+            </div>
+
+            <div class="ten-container" style="display: flex; gap: 12px; align-items: center;">
                 <div class="from-group9">
                     <button type="button" class="btns">Save Application</button>
                 </div>
 
+                <div>
+                    <button type="button" id="cancel-edit-btn" hidden style="padding: 8px 14px; border-radius: 8px; border: 1px solid #d1d5db; cursor: pointer;">Cancel Edit</button>
+                </div>
+
                 <div class="lbutton">
-                    <button type="button" class="btns1" >view Aplication</button>
+                    <button type="button" class="btns1">view Aplication</button>
                 </div>
             </div>
             <p id="Status"></p>
 
-            <div class="saved-applications">
+            <div class="saved-applications" style="width: 100%; margin-top: 16px;">
                 <h2 id="saved">Saved Applications</h2>
+                <div id="filter-bar" style="display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center;">
+                    <input type="text" id="filter-keyword" placeholder="Keyword search..." style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                    <input type="text" id="filter-company" placeholder="Company..." style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                    <select id="filter-status" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                        <option value="">All Statuses</option>
+                        <option value="APPLIED">Applied</option>
+                        <option value="INTERVIEWING">Interviewing</option>
+                        <option value="OFFER">Offer</option>
+                        <option value="REJECTED">Rejected</option>
+                    </select>
+                    <input type="date" id="filter-interview-date" title="Filter by interview date" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                    <select id="filter-sort" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                        <option value="id,desc">Newest First</option>
+                        <option value="id,asc">Oldest First</option>
+                        <option value="company,asc">Company (A-Z)</option>
+                        <option value="interviewDate,asc">Interview Date</option>
+                        <option value="status,asc">Status</option>
+                    </select>
+                    <select id="filter-size" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                        <option value="5">5 / page</option>
+                        <option value="10" selected>10 / page</option>
+                        <option value="20">20 / page</option>
+                    </select>
+                    <button type="button" id="filter-apply-btn" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb; color: #fff; cursor: pointer;">Search</button>
+                    <button type="button" id="filter-reset-btn" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #d1d5db; cursor: pointer;">Reset</button>
+                </div>
                 <div id="appList"></div>
+                <div id="pagination-bar" style="display: flex; align-items: center; gap: 12px; margin-top: 10px;">
+                    <button type="button" id="prev-page-btn" disabled style="padding: 6px 12px; border-radius: 6px; border: 1px solid #d1d5db; cursor: pointer;">Previous</button>
+                    <span id="page-info"></span>
+                    <button type="button" id="next-page-btn" disabled style="padding: 6px 12px; border-radius: 6px; border: 1px solid #d1d5db; cursor: pointer;">Next</button>
+                </div>
             </div>
 
         </div>

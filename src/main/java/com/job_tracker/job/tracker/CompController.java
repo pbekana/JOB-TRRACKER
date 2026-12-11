@@ -1,45 +1,47 @@
 package com.job_tracker.job.tracker;
 
+import com.job_tracker.job.tracker.dto.JobCardRequest;
+import com.job_tracker.job.tracker.dto.JobCardResponse;
+import com.job_tracker.job.tracker.dto.JobStatusUpdateRequest;
+import com.job_tracker.job.tracker.service.KanbanService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/jobs")
-@CrossOrigin(origins = "*")
 public class CompController {
 
-    private final CompRepository jobRepo;
+    private final KanbanService kanbanService;
 
-    public CompController(CompRepository jobRepo) {
-        this.jobRepo = jobRepo;
+    public CompController(KanbanService kanbanService) {
+        this.kanbanService = kanbanService;
     }
 
-    // === Get all jobs ===
     @GetMapping
-    public List<CompUser> getAllJobs() {
-        return jobRepo.findAll();
+    public ResponseEntity<List<JobCardResponse>> getAllJobs(@RequestParam(required = false) String status) {
+        return ResponseEntity.ok(kanbanService.listCards(status));
     }
 
-    // === Add new job ===
     @PostMapping
-    public CompUser addJob(@RequestBody CompUser job) {
-        return jobRepo.save(job);
+    public ResponseEntity<JobCardResponse> addJob(@Valid @RequestBody JobCardRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(kanbanService.createCard(request));
     }
 
-    // === Update job status (for drag-and-drop) ===
     @PatchMapping("/{id}/status")
-    public ResponseEntity<CompUser> updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body) {
-        return jobRepo.findById(id).map(job -> {
-            job.setStatus(body.get("status"));
-            return ResponseEntity.ok(jobRepo.save(job));
-        }).orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<JobCardResponse> updateStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody JobStatusUpdateRequest request
+    ) {
+        return ResponseEntity.ok(kanbanService.updateCardStatus(id, request));
     }
 
-    // === Delete job ===
     @DeleteMapping("/{id}")
-    public void deleteJob(@PathVariable Long id) {
-        jobRepo.deleteById(id);
+    public ResponseEntity<Void> deleteJob(@PathVariable Long id) {
+        kanbanService.deleteCard(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,6 +1,9 @@
 package com.job_tracker.job.tracker;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
+import java.time.Instant;
 
 @Entity
 @Table(name = "login_users", uniqueConstraints = {
@@ -12,13 +15,36 @@ public class LoginUser {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 255)
     private String email;
 
-    @Column(nullable = false)
+    @JsonIgnore
+    @Column(nullable = false, length = 255)
     private String password;
 
-    // Getters and setters
+    @Enumerated(EnumType.STRING)
+    @Column(name = "auth_provider", nullable = false, length = 32)
+    private AuthProvider authProvider = AuthProvider.LOCAL;
+
+    @Column(nullable = false, length = 32)
+    private String role = "USER";
+
+    @Column(name = "created_at", updatable = false)
+    private Instant createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
+        if (authProvider == null) {
+            authProvider = AuthProvider.LOCAL;
+        }
+        if (role == null || role.isBlank()) {
+            role = "USER";
+        }
+    }
+
     public Long getId() {
         return id;
     }
@@ -35,11 +61,36 @@ public class LoginUser {
         this.email = email;
     }
 
+    @JsonIgnore
     public String getPassword() {
         return password;
     }
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public AuthProvider getAuthProvider() {
+        return authProvider;
+    }
+
+    public void setAuthProvider(AuthProvider authProvider) {
+        this.authProvider = authProvider;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
     }
 }

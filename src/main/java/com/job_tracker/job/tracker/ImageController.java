@@ -1,41 +1,30 @@
 package com.job_tracker.job.tracker;
 
+import com.job_tracker.job.tracker.dto.FileUploadResponse;
+import com.job_tracker.job.tracker.service.FileStorageService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import java.io.IOException;
 
 @RestController
 @RequestMapping("/api/images")
-@CrossOrigin(origins = "*")
 public class ImageController {
 
-    private final ImageService imageService;
+    private final FileStorageService fileStorageService;
 
-    public ImageController(ImageService imageService) {
-        this.imageService = imageService;
+    public ImageController(FileStorageService fileStorageService) {
+        this.fileStorageService = fileStorageService;
     }
 
-    // === Upload Image ===
     @PostMapping("/upload")
-    public ResponseEntity<Image> uploadImage(@RequestParam("file") MultipartFile file) {
-        try {
-            Image savedImage = imageService.saveImage(file);
-
-            // Return only useful fields to frontend
-            savedImage.setPath("/uploads/" + savedImage.getName());
-
-            return ResponseEntity.ok(savedImage);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return ResponseEntity.internalServerError().build();
-        }
+    public ResponseEntity<FileUploadResponse> uploadImage(@RequestParam("file") MultipartFile file) {
+        Image savedImage = fileStorageService.storeImage(file);
+        return ResponseEntity.ok(FileUploadResponse.from(savedImage));
     }
 
-    // === Optional: Delete Image by ID ===
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteImage(@PathVariable Long id) {
-        boolean deleted = imageService.deleteImage(id);
-        return deleted ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
+        fileStorageService.deleteOwnedFile(id);
+        return ResponseEntity.noContent().build();
     }
 }

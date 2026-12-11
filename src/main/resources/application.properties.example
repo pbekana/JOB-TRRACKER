@@ -9,12 +9,24 @@ spring.datasource.username=YOUR_DB_USERNAME
 spring.datasource.password=YOUR_DB_PASSWORD
 spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
-# JPA / Hibernate
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
+# JPA / Hibernate & Flyway Migrations
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.show-sql=false
 spring.jpa.database-platform=org.hibernate.dialect.MySQL8Dialect
+spring.flyway.enabled=true
+spring.flyway.baseline-on-migrate=true
+spring.flyway.baseline-version=1
 
-# File upload
+# File Upload Limits
 upload.dir=uploads
-spring.servlet.multipart.max-file-size=5MB
-spring.servlet.multipart.max-request-size=5MB
+spring.servlet.multipart.max-file-size=10MB
+spring.servlet.multipart.max-request-size=20MB
+app.upload.max-document-bytes=10485760
+app.upload.max-image-bytes=5242880
+
+# Security (JWT, CORS, Google OAuth)
+# Provide a 32+ byte Base64 or plain secret via JWT_SECRET in production.
+app.jwt.secret=${JWT_SECRET:}
+app.jwt.expiration-ms=86400000
+app.cors.allowed-origins=http://localhost:8080,http://127.0.0.1:8080
+app.google.client-id=${GOOGLE_CLIENT_ID:}

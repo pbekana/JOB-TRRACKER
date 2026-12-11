@@ -1,10 +1,19 @@
 package com.job_tracker.job.tracker;
 
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+
 @Controller
 public class IndexController {
+
+    private final String googleClientId;
+
+    public IndexController(@Value("${app.google.client-id:}") String googleClientId) {
+        this.googleClientId = googleClientId == null ? "" : googleClientId.trim();
+    }
 
         @GetMapping("/")
         public String showindexPage(){
@@ -25,7 +34,8 @@ public class IndexController {
     }
 
     @GetMapping("/Login")
-    public  String showLogin(){
+    public String showLogin(Model model){
+        model.addAttribute("googleClientId", googleClientId);
         return "Login";
     }
 

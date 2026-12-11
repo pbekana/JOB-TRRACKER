@@ -1,96 +1,92 @@
 package com.job_tracker.job.tracker;
 
-import com.job_tracker.job.tracker.LoginRepository;
-import com.job_tracker.job.tracker.LoginUser;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.job_tracker.job.tracker.dto.*;
+import com.job_tracker.job.tracker.security.JwtAuthenticationFilter;
+import com.job_tracker.job.tracker.service.AuthService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
 import java.util.Map;
-import java.util.Optional;
 
 @RestController
 public class LoginController {
 
-    @Autowired
-    private LoginRepository loginRepository;
+    private final AuthService authService;
 
-    // Signup endpoint
-    @PostMapping("/signup")
-    public ResponseEntity<String> saveUser(@RequestBody LoginUser loginuser) {
-        if (loginuser.getEmail() == null || loginuser.getPassword() == null) {
-            return ResponseEntity.badRequest().body("Missing fields");
-        }
-        loginRepository.save(loginuser);
-        return ResponseEntity.ok("User saved");
+    public LoginController(AuthService authService) {
+        this.authService = authService;
     }
 
-    // Normal login
-    @PostMapping("/login")
-    public ResponseEntity<String> loginUser(@RequestBody LoginUser loginuser) {
-        Optional<LoginUser> existingUser = loginRepository.findByEmail(loginuser.getEmail());
-        if (existingUser.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
-
-        if (existingUser.get().getPassword().equals(loginuser.getPassword())) {
-            return ResponseEntity.ok("Login successful");
-        }
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid password");
+    @PostMapping({"/api/auth/register", "/signup"})
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
+        AuthResponse response = authService.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .header(HttpHeaders.SET_COOKIE, buildAuthCookie(response.token(), response.expiresInMs()).toString())
+                .body(response);
     }
 
-    // Google login (single method)
-    @PostMapping("/google-login")
-    public ResponseEntity<String> googleLogin(@RequestBody Map<String, String> payload) {
-        String email = payload.get("email").toLowerCase().trim(); // normalize
-
-        Optional<LoginUser> dbUser = loginRepository.findByEmail(email);
-
-        if (dbUser.isEmpty()) {
-            // First-time login with Google → create new user
-            LoginUser newUser = new LoginUser();
-            newUser.setEmail(email);
-            newUser.setPassword("google-oauth"); // marker for Google
-            loginRepository.save(newUser);
-            return ResponseEntity.ok("Google account created and logged in!");
-        }
-
-        // User already exists (normal or Google) → just log in
-        return ResponseEntity.ok("Google login successful!");
+    @PostMapping({"/api/auth/login", "/login"})
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+        AuthResponse response = authService.login(request);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, buildAuthCookie(response.token(), response.expiresInMs()).toString())
+                .body(response);
     }
 
-
-    // Get user info
-    // ✅ Get user info (used in export)
-    @GetMapping("/user/{email}")
-    public ResponseEntity<Object> getUser(@PathVariable String email) {
-        Optional<LoginUser> user = loginRepository.findByEmail(email);
-        if (user.isPresent()) {
-            return ResponseEntity.ok(user.get());
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
-        }
+    @PostMapping({"/api/auth/google", "/google-login"})
+    public ResponseEntity<AuthResponse> googleLogin(@Valid @RequestBody GoogleLoginRequest request) {
+        AuthResponse response = authService.googleLogin(request);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, buildAuthCookie(response.token(), response.expiresInMs()).toString())
+                .body(response);
     }
 
-
-    // Update password
-    @PutMapping("/user/{email}")
-    public ResponseEntity<String> updatePassword(@PathVariable String email, @RequestBody LoginUser updatedUser) {
-        Optional<LoginUser> userOpt = loginRepository.findByEmail(email);
-        if (userOpt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
-
-        LoginUser user = userOpt.get();
-        user.setPassword(updatedUser.getPassword());
-        loginRepository.save(user);
-        return ResponseEntity.ok("Password updated");
+    @PostMapping("/api/auth/logout")
+    public ResponseEntity<Map<String, String>> logout() {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, clearAuthCookie().toString())
+                .body(Map.of("message", "Logged out successfully"));
     }
 
-    // Delete user
-    @DeleteMapping("/user/{email}")
-    public ResponseEntity<String> deleteUser(@PathVariable String email) {
-        Optional<LoginUser> user = loginRepository.findByEmail(email);
-        if (user.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+    @GetMapping("/api/auth/me")
+    public ResponseEntity<UserResponse> currentUser() {
+        return ResponseEntity.ok(authService.getCurrentUser());
+    }
 
-        loginRepository.delete(user.get());
-        return ResponseEntity.ok("User deleted");
+    @PutMapping("/api/auth/password")
+    public ResponseEntity<Map<String, String>> changePassword(@Valid @RequestBody PasswordChangeRequest request) {
+        authService.changePassword(request);
+        return ResponseEntity.ok(Map.of("message", "Password updated"));
+    }
+
+    @DeleteMapping("/api/auth/account")
+    public ResponseEntity<Map<String, String>> deleteAccount() {
+        authService.deleteCurrentAccount();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, clearAuthCookie().toString())
+                .body(Map.of("message", "Account deleted"));
+    }
+
+    private ResponseCookie buildAuthCookie(String token, long maxAgeMs) {
+        return ResponseCookie.from(JwtAuthenticationFilter.AUTH_COOKIE_NAME, token)
+                .httpOnly(true)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ofMillis(Math.max(1000L, maxAgeMs)))
+                .build();
+    }
+
+    private ResponseCookie clearAuthCookie() {
+        return ResponseCookie.from(JwtAuthenticationFilter.AUTH_COOKIE_NAME, "")
+                .httpOnly(true)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(0)
+                .build();
     }
 }

@@ -6,25 +6,33 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 @Service
 public class NotificationService {
 
-    private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
+    private final Map<Long, CopyOnWriteArrayList<SseEmitter>> userEmitters = new ConcurrentHashMap<>();
 
-    public SseEmitter addEmitter() {
+    public SseEmitter addEmitter(Long userId) {
         SseEmitter emitter = new SseEmitter(Long.MAX_VALUE);
-        emitters.add(emitter);
-        emitter.onCompletion(() -> emitters.remove(emitter));
-        emitter.onTimeout(() -> emitters.remove(emitter));
-        emitter.onError(e -> emitters.remove(emitter));
+        CopyOnWriteArrayList<SseEmitter> list = userEmitters.computeIfAbsent(userId, k -> new CopyOnWriteArrayList<>());
+        list.add(emitter);
+
+        emitter.onCompletion(() -> list.remove(emitter));
+        emitter.onTimeout(() -> list.remove(emitter));
+        emitter.onError(e -> list.remove(emitter));
         return emitter;
     }
 
-    public void broadcast(String jobTitle, String company) {
+    public void broadcastToUser(Long userId, String jobTitle, String company) {
+        CopyOnWriteArrayList<SseEmitter> list = userEmitters.get(userId);
+        if (list == null || list.isEmpty()) {
+            return;
+        }
         List<SseEmitter> deadEmitters = new ArrayList<>();
-        for (SseEmitter emitter : emitters) {
+        for (SseEmitter emitter : list) {
             try {
                 emitter.send(SseEmitter.event()
                         .name("new-job")
@@ -33,6 +41,6 @@ public class NotificationService {
                 deadEmitters.add(emitter);
             }
         }
-        emitters.removeAll(deadEmitters);
+        list.removeAll(deadEmitters);
     }
 }

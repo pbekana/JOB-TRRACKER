@@ -1,15 +1,105 @@
 (function () {
     'use strict';
 
+    var TOKEN_KEY = 'jt_token';
+    var EMAIL_KEY = 'loggedInEmail';
+
+    function getToken() {
+        return localStorage.getItem(TOKEN_KEY) || '';
+    }
+
+    function setSession(authResponse) {
+        if (authResponse && authResponse.token) {
+            localStorage.setItem(TOKEN_KEY, authResponse.token);
+        }
+        if (authResponse && authResponse.user && authResponse.user.email) {
+            localStorage.setItem(EMAIL_KEY, authResponse.user.email);
+        }
+    }
+
+    function clearSession() {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(EMAIL_KEY);
+    }
+
+    async function parseErrorMessage(response) {
+        var fallback = 'HTTP ' + response.status;
+        try {
+            var text = await response.text();
+            if (!text) return fallback;
+            try {
+                var json = JSON.parse(text);
+                if (json.fieldErrors) {
+                    var details = Object.entries(json.fieldErrors)
+                        .map(function (kv) { return kv[0] + ': ' + kv[1]; })
+                        .join('; ');
+                    return details || json.message || fallback;
+                }
+                return json.message || json.error || fallback;
+            } catch (_) {
+                return text;
+            }
+        } catch (_) {
+            return fallback;
+        }
+    }
+
+    async function jtFetch(url, options) {
+        var opts = Object.assign({}, options || {});
+        var headers = new Headers(opts.headers || {});
+        var token = getToken();
+        if (token && !headers.has('Authorization')) {
+            headers.set('Authorization', 'Bearer ' + token);
+        }
+        opts.headers = headers;
+        opts.credentials = 'same-origin';
+
+        var skipRedirect = Boolean(opts.skipRedirect);
+        delete opts.skipRedirect;
+
+        var response = await fetch(url, opts);
+        if (response.status === 401 && !skipRedirect) {
+            clearSession();
+            if (window.location.pathname !== '/Login') {
+                window.location.href = '/Login';
+            }
+        }
+        return response;
+    }
+
+    async function requireAuth() {
+        try {
+            var res = await jtFetch('/api/auth/me', { skipRedirect: true });
+            if (!res.ok) {
+                clearSession();
+                if (window.location.pathname !== '/Login') {
+                    window.location.href = '/Login';
+                }
+                return null;
+            }
+            var user = await res.json();
+            if (user && user.email) {
+                localStorage.setItem(EMAIL_KEY, user.email);
+            }
+            return user;
+        } catch (err) {
+            console.error('Auth check failed:', err);
+            return null;
+        }
+    }
+
+    async function logout() {
+        try {
+            await jtFetch('/api/auth/logout', { method: 'POST', skipRedirect: true });
+        } catch (_) {}
+        clearSession();
+        window.location.href = '/Login';
+    }
+
     /**
      * showToast(message, type)
      *
      * type: 'success' | 'error' | 'warning' | 'info' | undefined
-     * - success: green, auto-dismiss 4s
-     * - error:   red, stays until dismissed (has × button)
-     * - warning: orange, auto-dismiss 4s
-     * - info:    blue, auto-dismiss 4s
-     * - (none):  dark, auto-dismiss 5s  (backwards-compat)
      */
     function showToast(message, type) {
         var container = document.getElementById('toast-container');
@@ -26,7 +116,6 @@
             toast.classList.add('sse-toast--' + type);
         }
 
-        // For error/warning, allow pointer events so dismiss button works
         if (type === 'error' || type === 'warning') {
             toast.style.pointerEvents = 'auto';
         }
@@ -35,7 +124,6 @@
         textSpan.textContent = message;
         toast.appendChild(textSpan);
 
-        // Dismiss button for error toasts (or any type)
         var dismissBtn = document.createElement('button');
         dismissBtn.textContent = '×';
         dismissBtn.className = 'sse-toast-dismiss';
@@ -47,23 +135,20 @@
 
         container.appendChild(toast);
 
-        // Trigger CSS transition after paint
         requestAnimationFrame(function () {
             requestAnimationFrame(function () {
                 toast.classList.add('sse-toast--visible');
             });
         });
 
-        // Auto-dismiss timing
         var autoDismissMs = null;
         if (!type) {
-            autoDismissMs = 5000; // backwards-compat default
+            autoDismissMs = 5000;
         } else if (type === 'success' || type === 'info') {
             autoDismissMs = 4000;
         } else if (type === 'warning') {
             autoDismissMs = 5000;
         }
-        // type === 'error': no auto-dismiss
 
         if (autoDismissMs !== null) {
             setTimeout(function () {
@@ -81,11 +166,6 @@
         }, 350);
     }
 
-    /**
-     * showConfirm(message, onConfirm, onCancel)
-     * Shows a centered modal with Confirm / Cancel buttons.
-     * ESC key treated as cancel.
-     */
     function showConfirm(message, onConfirm, onCancel) {
         var overlay = createOverlay();
         var modal = createModalBox();
@@ -121,7 +201,6 @@
         overlay.appendChild(modal);
         document.body.appendChild(overlay);
 
-        // ESC to cancel
         var escHandler = function (e) {
             if (e.key === 'Escape') {
                 closeModal(overlay);
@@ -131,21 +210,12 @@
         };
         document.addEventListener('keydown', escHandler);
 
-        // Trap focus
         confirmBtn.focus();
     }
 
-    /**
-     * showPromptModal(fields, onSubmit, onCancel)
-     *
-     * fields: Array of { label, placeholder, required, type }
-     * onSubmit(valuesArray): called with an array of string values matching field order
-     * onCancel: optional callback
-     */
     function showPromptModal(fields, onSubmit, onCancel) {
         var overlay = createOverlay();
         var modal = createModalBox();
-
         var inputs = [];
 
         fields.forEach(function (field) {
@@ -156,9 +226,21 @@
             label.textContent = field.label || '';
             fieldDiv.appendChild(label);
 
-            var input = document.createElement('input');
-            input.type = field.type || 'text';
-            input.placeholder = field.placeholder || '';
+            var input;
+            if (field.type === 'select' && Array.isArray(field.options)) {
+                input = document.createElement('select');
+                field.options.forEach(function (opt) {
+                    var optionEl = document.createElement('option');
+                    optionEl.value = opt.value;
+                    optionEl.textContent = opt.label;
+                    input.appendChild(optionEl);
+                });
+            } else {
+                input = document.createElement('input');
+                input.type = field.type || 'text';
+                input.placeholder = field.placeholder || '';
+            }
+            if (field.value !== undefined) input.value = field.value;
             if (field.required) input.required = true;
             fieldDiv.appendChild(input);
 
@@ -184,10 +266,9 @@
         okBtn.className = 'jt-btn-confirm';
         okBtn.type = 'button';
         okBtn.addEventListener('click', function () {
-            // Validate required fields
             var valid = true;
             inputs.forEach(function (inp, i) {
-                if (fields[i] && fields[i].required && !inp.value.trim()) {
+                if (fields[i] && fields[i].required && !String(inp.value || '').trim()) {
                     inp.style.borderColor = '#ef4444';
                     valid = false;
                 } else {
@@ -208,12 +289,10 @@
         overlay.appendChild(modal);
         document.body.appendChild(overlay);
 
-        // Auto-focus first input
         if (inputs.length > 0) {
             inputs[0].focus();
         }
 
-        // ESC to cancel
         var escHandler = function (e) {
             if (e.key === 'Escape') {
                 closeModal(overlay);
@@ -223,15 +302,12 @@
         };
         document.addEventListener('keydown', escHandler);
 
-        // Submit on Enter in last field
         if (inputs.length > 0) {
             inputs[inputs.length - 1].addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') okBtn.click();
             });
         }
     }
-
-    // ---- helpers ----
 
     function createOverlay() {
         var overlay = document.createElement('div');
@@ -252,20 +328,31 @@
         }, 200);
     }
 
-    // Expose on window
+    function connectSseIfAuthenticated() {
+        if (typeof EventSource === 'undefined' || !getToken()) {
+            return;
+        }
+        var source = new EventSource('/api/notifications/stream');
+        source.addEventListener('new-job', function (event) {
+            showToast('New job added: ' + event.data, 'info');
+        });
+        source.onerror = function () {};
+    }
+
+    window.jtAuth = {
+        getToken: getToken,
+        setSession: setSession,
+        clearSession: clearSession,
+        requireAuth: requireAuth,
+        logout: logout,
+        parseErrorMessage: parseErrorMessage
+    };
+    window.jtFetch = jtFetch;
     window.showToast = showToast;
     window.showConfirm = showConfirm;
     window.showPromptModal = showPromptModal;
 
-    // Connect to SSE stream if the browser supports it
-    if (typeof EventSource !== 'undefined') {
-        var source = new EventSource('/api/notifications/stream');
-
-        source.addEventListener('new-job', function (event) {
-            showToast('🆕 New job added: ' + event.data);
-        });
-
-        // Silently ignore errors — browser will auto-reconnect
-        source.onerror = function () {};
+    if (window.location.pathname !== '/Login') {
+        connectSseIfAuthenticated();
     }
 }());
