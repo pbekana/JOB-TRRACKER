@@ -58,6 +58,11 @@ public class LoginController {
         return ResponseEntity.ok(authService.getCurrentUser());
     }
 
+    @RequestMapping(value = "/api/auth/preferences", method = {RequestMethod.PUT, RequestMethod.PATCH})
+    public ResponseEntity<UserResponse> updatePreferences(@Valid @RequestBody UserPreferencesRequest request) {
+        return ResponseEntity.ok(authService.updatePreferences(request));
+    }
+
     @PutMapping("/api/auth/password")
     public ResponseEntity<Map<String, String>> changePassword(@Valid @RequestBody PasswordChangeRequest request) {
         authService.changePassword(request);

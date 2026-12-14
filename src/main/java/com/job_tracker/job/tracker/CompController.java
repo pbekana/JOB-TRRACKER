@@ -2,6 +2,7 @@ package com.job_tracker.job.tracker;
 
 import com.job_tracker.job.tracker.dto.JobCardRequest;
 import com.job_tracker.job.tracker.dto.JobCardResponse;
+import com.job_tracker.job.tracker.dto.JobCardUpdateRequest;
 import com.job_tracker.job.tracker.dto.JobStatusUpdateRequest;
 import com.job_tracker.job.tracker.service.KanbanService;
 import jakarta.validation.Valid;
@@ -29,6 +30,22 @@ public class CompController {
     @PostMapping
     public ResponseEntity<JobCardResponse> addJob(@Valid @RequestBody JobCardRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(kanbanService.createCard(request));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<JobCardResponse> updateJob(
+            @PathVariable Long id,
+            @Valid @RequestBody JobCardUpdateRequest request
+    ) {
+        return ResponseEntity.ok(kanbanService.updateCard(id, request, false));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<JobCardResponse> patchJob(
+            @PathVariable Long id,
+            @Valid @RequestBody JobCardUpdateRequest request
+    ) {
+        return ResponseEntity.ok(kanbanService.updateCard(id, request, true));
     }
 
     @PatchMapping("/{id}/status")

@@ -1,4 +1,3 @@
-// ================= Backend Dashboard Fetch =================
 async function getDashboardData() {
     try {
         const response = await window.jtFetch("/api/dashboard");
@@ -8,90 +7,64 @@ async function getDashboardData() {
         console.error("Error fetching dashboard data:", err);
         return {
             totalApplications: 0,
-            stages: { applied: 0, interviewing: 0, offer: 0, rejected: 0 }
+            stages: { applied: 0, interviewing: 0, offer: 0, rejected: 0 },
+            weeklyActivity: { mon: 0, tue: 0, wed: 0, thu: 0, fri: 0, sat: 0, sun: 0 }
         };
     }
 }
 
-// ================= Update Dashboard =================
 async function updateDashboard() {
     const dashboardData = await getDashboardData();
     const stages = dashboardData.stages || {};
+    const weekly = dashboardData.weeklyActivity || {};
 
-    document.querySelector(".tnum").textContent = dashboardData.totalApplications ?? 0;
-    document.querySelector(".applied p:last-child").textContent = stages.applied ?? 0;
-    document.querySelector(".interviewing p:last-child").textContent = stages.interviewing ?? 0;
-    document.querySelector(".offer p:last-child").textContent = stages.offer ?? 0;
-    document.querySelector(".rejected p:last-child").textContent = stages.rejected ?? 0;
+    const totalEl = document.querySelector(".tnum");
+    const appliedEl = document.querySelector(".applied p:last-child");
+    const interviewingEl = document.querySelector(".interviewing p:last-child");
+    const offerEl = document.querySelector(".offer p:last-child");
+    const rejectedEl = document.querySelector(".rejected p:last-child");
+
+    if (totalEl) totalEl.textContent = dashboardData.totalApplications ?? 0;
+    if (appliedEl) appliedEl.textContent = stages.applied ?? 0;
+    if (interviewingEl) interviewingEl.textContent = stages.interviewing ?? 0;
+    if (offerEl) offerEl.textContent = stages.offer ?? 0;
+    if (rejectedEl) rejectedEl.textContent = stages.rejected ?? 0;
+
+    const days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+    const maxVal = Math.max(1, ...days.map(d => Number(weekly[d] || 0)));
+    days.forEach(day => {
+        const count = Number(weekly[day] || 0);
+        const countEl = document.getElementById(`count-${day}`);
+        const barEl = document.getElementById(`bar-${day}`);
+        if (countEl) countEl.textContent = String(count);
+        if (barEl) {
+            const pct = count > 0 ? Math.max(12, Math.round((count / maxVal) * 100)) : 4;
+            barEl.style.height = `${pct}%`;
+        }
+    });
 }
 
-// ================= Quick Actions =================
-function setupQuickActions(user) {
-    const profile = document.getElementById("prof-a");
-    const username = document.getElementById("username");
-    const userBio = document.getElementById("userBio");
-    const profBtn = document.getElementById("prof-btn");
-    const containerProfile = document.getElementById("container-profile");
-
-    if (user && user.email && username) {
-        username.textContent = user.email;
-    }
-
-    if (profile && containerProfile) {
-        profile.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            containerProfile.hidden = !containerProfile.hidden;
-        });
-
-        document.addEventListener("click", (e) => {
-            if (!containerProfile.contains(e.target) && e.target !== profile) {
-                containerProfile.hidden = true;
-            }
-        });
-    }
-
-    if (profBtn) {
-        profBtn.addEventListener("click", () => {
-            window.showPromptModal(
-                [
-                    { label: "Name", placeholder: "John Doe" },
-                    { label: "Bio", placeholder: "e.g. Web Developer" },
-                    { label: "Image URL", placeholder: "https://..." }
-                ],
-                function (vals) {
-                    if (vals[0] && username) username.textContent = vals[0];
-                    if (vals[1] && userBio) userBio.textContent = vals[1];
-                    if (vals[2] && /^https?:\/\//.test(vals[2].trim())) {
-                        document.getElementById("img").src = vals[2].trim();
-                    }
-                }
-            );
-        });
-    }
-}
-
-// ================= DOMContentLoaded =================
 document.addEventListener("DOMContentLoaded", async () => {
     const user = await window.jtAuth.requireAuth();
     if (!user) return;
 
-    const addBtn = document.querySelector(".fbutton button");
-    const viewBtn = document.querySelector(".lbutton button");
-
-    if (addBtn) {
-        addBtn.addEventListener("click", (e) => {
-            e.preventDefault();
-            window.location.href = "/Applications";
-        });
+    function updateGreeting() {
+        const greetingEl = document.getElementById("welcome-greeting");
+        if (!greetingEl) return;
+        if (window.jtI18n && user.email) {
+            greetingEl.textContent = window.jtI18n.t("dashboard.welcomeBack", { email: user.email });
+        } else if (user.email) {
+            greetingEl.textContent = "Welcome back, " + user.email;
+        }
     }
 
-    if (viewBtn) {
-        viewBtn.addEventListener("click", () => {
-            window.location.href = "/Applications";
-        });
-    }
+    updateGreeting();
+    window.addEventListener("jt:languagechange", updateGreeting);
 
-    setupQuickActions(user);
-    updateDashboard();
+    const addBtn = document.getElementById("dash-add-btn");
+    const viewBtn = document.getElementById("dash-view-btn");
+    if (addBtn) addBtn.addEventListener("click", () => { window.location.href = "/Applications"; });
+    if (viewBtn) viewBtn.addEventListener("click", () => { window.location.href = "/Applications"; });
+
+    await updateDashboard();
 });

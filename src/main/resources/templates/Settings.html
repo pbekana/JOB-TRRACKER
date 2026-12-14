@@ -4,41 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings — JobTracker</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/settings.css}">
     <script th:src="@{/js/darkmode.js}"></script>
-    <script th:src="@{/js/notifications.js}"></script>
+    <script th:src="@{/js/i18n.js}"></script>
 </head>
-<body>
+<body data-page-title-i18n="settings.pageTitle">
 
-<header class="settings-header">
-    <div class="header-left">
-        <img src="/images/886e770a-b523-4bc5-b893-a6c2272e507c.png" alt="JobTracker logo" class="header-logo">
-        <a th:href="@{/}" class="header-brand">JobTracker</a>
-    </div>
-
-    <nav>
-        <a th:href="@{/}">Dashboard</a>
-        <a th:href="@{/Applications}">Applications</a>
-        <a th:href="@{/Settings}" class="active">Settings</a>
-    </nav>
-
-    <div class="header-right">
-        <a href="#" class="prof-container">
-            <img src="/images/Depth 4, Frame 1.png" alt="profile image" class="prof-img">
-        </a>
-    </div>
-</header>
+<div th:replace="~{fragments/header :: navbar('settings', false)}"></div>
 
 <main class="settings-main">
-    <h1>Settings</h1>
+    <h1 data-i18n="settings.heading">Settings</h1>
 
-    <!-- Appearance -->
     <section class="settings-section">
-        <h2>Appearance</h2>
+        <h2 data-i18n="settings.appearance">Appearance</h2>
         <div class="settings-row">
             <div class="settings-label-group">
-                <strong>Dark Mode</strong>
-                <span>Switch to a darker colour theme</span>
+                <strong data-i18n="settings.darkMode">Dark Mode</strong>
+                <span data-i18n="settings.darkModeDesc">Switch to a darker colour theme</span>
             </div>
             <label class="switch">
                 <input type="checkbox" id="darkMode">
@@ -47,28 +30,57 @@
         </div>
     </section>
 
-    <!-- Language -->
     <section class="settings-section">
-        <h2>Language</h2>
+        <h2 data-i18n="settings.languageSection">Language &amp; Region</h2>
         <div class="settings-row">
             <div class="settings-label-group">
-                <strong>Display Language</strong>
-                <span>Choose the language used across the app</span>
+                <strong data-i18n="settings.displayLanguage">Display Language</strong>
+                <span data-i18n="settings.displayLanguageDesc">Choose the language used across the app</span>
             </div>
-            <select id="language">
-                <option value="en">English</option>
-                <option value="es">Spanish</option>
-            </select>
+            <div class="settings-control-group">
+                <select id="language">
+                    <option value="en" data-i18n="settings.langEn">English</option>
+                    <option value="es" data-i18n="settings.langEs">Spanish (Español)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="settings-row">
+            <div class="settings-label-group">
+                <strong data-i18n="settings.timezoneLabel">Timezone</strong>
+                <span data-i18n="settings.timezoneDesc">Used for interview reminders and activity dates</span>
+            </div>
+            <div class="settings-control-group">
+                <select id="timezone">
+                    <option value="UTC">UTC</option>
+                    <option value="America/New_York">America/New_York</option>
+                    <option value="America/Chicago">America/Chicago</option>
+                    <option value="America/Denver">America/Denver</option>
+                    <option value="America/Los_Angeles">America/Los_Angeles</option>
+                    <option value="America/Mexico_City">America/Mexico_City</option>
+                    <option value="America/Bogota">America/Bogota</option>
+                    <option value="America/Argentina/Buenos_Aires">America/Argentina/Buenos_Aires</option>
+                    <option value="Europe/London">Europe/London</option>
+                    <option value="Europe/Madrid">Europe/Madrid</option>
+                    <option value="Europe/Paris">Europe/Paris</option>
+                    <option value="Europe/Berlin">Europe/Berlin</option>
+                    <option value="Asia/Riyadh">Asia/Riyadh</option>
+                    <option value="Asia/Dubai">Asia/Dubai</option>
+                    <option value="Asia/Kolkata">Asia/Kolkata</option>
+                    <option value="Asia/Tokyo">Asia/Tokyo</option>
+                    <option value="Australia/Sydney">Australia/Sydney</option>
+                </select>
+                <button type="button" id="detect-tz-btn" class="jt-btn-secondary" data-i18n="settings.useBrowserTz">Use Browser Timezone</button>
+            </div>
         </div>
     </section>
 
-    <!-- Notifications -->
     <section class="settings-section">
-        <h2>Notifications</h2>
+        <h2 data-i18n="settings.notifications">Notifications</h2>
         <div class="settings-row">
             <div class="settings-label-group">
-                <strong>Email Notifications</strong>
-                <span>Receive updates about your applications by email</span>
+                <strong data-i18n="settings.emailNotif">Email Notifications</strong>
+                <span data-i18n="settings.emailNotifDesc">Receive updates about your applications by email</span>
             </div>
             <label class="switch">
                 <input type="checkbox" id="emailNotif">
@@ -77,79 +89,117 @@
         </div>
     </section>
 
-    <!-- Privacy -->
     <section class="settings-section">
-        <h2>Privacy</h2>
+        <h2 data-i18n="settings.privacy">Privacy</h2>
         <div class="settings-row">
             <div class="settings-label-group">
-                <strong>Profile Visibility</strong>
-                <span>Control who can see your profile</span>
+                <strong data-i18n="settings.profileVisibility">Profile Visibility</strong>
+                <span data-i18n="settings.profileVisibilityDesc">Control who can see your profile</span>
             </div>
-            <select id="profileVisibility">
-                <option value="PUBLIC">Public</option>
-                <option value="PRIVATE">Private</option>
-            </select>
+            <div class="settings-control-group">
+                <select id="profileVisibility">
+                    <option value="PUBLIC" data-i18n="settings.visPublic">Public</option>
+                    <option value="PRIVATE" data-i18n="settings.visPrivate">Private</option>
+                </select>
+            </div>
         </div>
     </section>
 
-    <button class="settings-save-btn" id="saveSettings">Save Settings</button>
+    <button type="button" class="settings-save-btn" id="saveSettings" data-i18n="settings.saveSettings">Save Settings</button>
 </main>
 
 <div id="toast-container"></div>
 
+<script th:src="@{/js/notifications.js}"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    // Load persisted values
-    var darkModeToggle = document.getElementById('darkMode');
-    var languageSelect = document.getElementById('language');
-    var emailNotifToggle = document.getElementById('emailNotif');
-    var profileVisSelect = document.getElementById('profileVisibility');
+document.addEventListener("DOMContentLoaded", async function () {
+    var user = await window.jtAuth.requireAuth();
+    if (!user) return;
 
-    darkModeToggle.checked = localStorage.getItem('darkMode') === 'true';
-    languageSelect.value = localStorage.getItem('language') || 'en';
-    emailNotifToggle.checked = localStorage.getItem('emailNotif') === 'true';
-    profileVisSelect.value = localStorage.getItem('profileVisibility') || 'PUBLIC';
+    var darkModeToggle = document.getElementById("darkMode");
+    var languageSelect = document.getElementById("language");
+    var timezoneSelect = document.getElementById("timezone");
+    var detectTzBtn = document.getElementById("detect-tz-btn");
+    var emailNotifToggle = document.getElementById("emailNotif");
+    var profileVisSelect = document.getElementById("profileVisibility");
+    var saveBtn = document.getElementById("saveSettings");
 
-    // Live dark mode toggle
-    darkModeToggle.addEventListener('change', function () {
-        if (this.checked) {
-            document.documentElement.classList.add('dark-mode');
-            localStorage.setItem('darkMode', 'true');
-        } else {
-            document.documentElement.classList.remove('dark-mode');
-            localStorage.setItem('darkMode', 'false');
+    function ensureTimezoneOption(tz) {
+        if (!tz || !timezoneSelect) return;
+        var exists = Array.prototype.some.call(timezoneSelect.options, function (o) { return o.value === tz; });
+        if (!exists) {
+            var opt = document.createElement("option");
+            opt.value = tz;
+            opt.textContent = tz;
+            timezoneSelect.appendChild(opt);
+        }
+        timezoneSelect.value = tz;
+    }
+
+    darkModeToggle.checked = localStorage.getItem("darkMode") === "true";
+    emailNotifToggle.checked = localStorage.getItem("emailNotif") === "true";
+    profileVisSelect.value = localStorage.getItem("profileVisibility") || "PUBLIC";
+
+    languageSelect.value = (user && user.preferredLanguage) ? user.preferredLanguage : window.jtI18n.getLanguage();
+    ensureTimezoneOption((user && user.timezone) ? user.timezone : window.jtI18n.getTimezone());
+
+    window.addEventListener("jt:languagechange", function (ev) {
+        if (ev && ev.detail && ev.detail.language) {
+            languageSelect.value = ev.detail.language;
         }
     });
 
-    // Save button
-    document.getElementById('saveSettings').addEventListener('click', function () {
-        localStorage.setItem('darkMode', darkModeToggle.checked ? 'true' : 'false');
-        localStorage.setItem('language', languageSelect.value);
-        localStorage.setItem('emailNotif', emailNotifToggle.checked ? 'true' : 'false');
-        localStorage.setItem('profileVisibility', profileVisSelect.value);
+    darkModeToggle.addEventListener("change", function () {
+        document.documentElement.classList.toggle("dark-mode", this.checked);
+        localStorage.setItem("darkMode", this.checked ? "true" : "false");
+    });
 
-        if (typeof window.showToast === 'function') {
-            window.showToast('Settings saved successfully.');
-        } else {
-            var container = document.getElementById('toast-container');
-            var toast = document.createElement('div');
-            toast.className = 'sse-toast';
-            toast.textContent = 'Settings saved successfully.';
-            container.appendChild(toast);
-            // trigger transition
-            requestAnimationFrame(function () {
-                requestAnimationFrame(function () {
-                    toast.classList.add('sse-toast--visible');
-                });
+    languageSelect.addEventListener("change", async function () {
+        await window.jtI18n.setLanguage(this.value, { persist: false });
+    });
+
+    if (detectTzBtn) {
+        detectTzBtn.addEventListener("click", function () {
+            try {
+                var browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                if (browserTz) {
+                    ensureTimezoneOption(browserTz);
+                }
+            } catch (_) {}
+        });
+    }
+
+    saveBtn.addEventListener("click", async function () {
+        saveBtn.disabled = true;
+        saveBtn.textContent = window.jtI18n.t("settings.savingSettings");
+
+        localStorage.setItem("darkMode", darkModeToggle.checked ? "true" : "false");
+        localStorage.setItem("emailNotif", emailNotifToggle.checked ? "true" : "false");
+        localStorage.setItem("profileVisibility", profileVisSelect.value);
+
+        var chosenLang = languageSelect.value === "es" ? "es" : "en";
+        var chosenTz = timezoneSelect.value || "UTC";
+
+        try {
+            var res = await window.jtFetch("/api/auth/preferences", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ preferredLanguage: chosenLang, timezone: chosenTz })
             });
-            setTimeout(function () {
-                toast.classList.remove('sse-toast--visible');
-                setTimeout(function () { toast.remove(); }, 350);
-            }, 3000);
+            if (!res.ok) {
+                throw new Error(await window.jtAuth.parseErrorMessage(res));
+            }
+            var updatedUser = await res.json();
+            window.jtI18n.syncFromUser(updatedUser);
+            window.showToast(window.jtI18n.t("settings.savedToast"), "success");
+        } catch (err) {
+            window.showToast(window.jtI18n.t("settings.saveFailed", { error: err.message }), "error");
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = window.jtI18n.t("settings.saveSettings");
         }
     });
 });
 </script>
-
 </body>
 </html>

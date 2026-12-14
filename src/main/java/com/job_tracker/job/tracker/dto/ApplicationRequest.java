@@ -31,6 +31,10 @@ public record ApplicationRequest(
         @Pattern(regexp = "^$|^\\d{4}-\\d{2}-\\d{2}$", message = "Interview date must be in YYYY-MM-DD format")
         String interviewDate,
 
+        @Size(max = 16)
+        @Pattern(regexp = "^$|^([01]\\d|2[0-3]):[0-5]\\d$", message = "Interview time must be in HH:mm format")
+        String interviewTime,
+
         @Size(max = 20000, message = "Notes are too long")
         String notes,
 

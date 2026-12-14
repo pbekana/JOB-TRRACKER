@@ -24,9 +24,10 @@
 
 ## 3. Upload & Input Controls
 
+- **Read-only notification policy:** Although the backend exposes `PATCH /api/notifications/{id}/read` and `POST /api/notifications/read-all`, the CLI exposes only read-only listing (`list-notifications`) so an agent never alters notification read state unprompted.
 - **URL validation:** `JOB_TRACKER_URL` and `--app-link` allow `http://` or
   `https://` only without embedded credentials; `--image-url` allows safe
-  relative `/...` paths (excluding `//`) or `http://`/`https://` URLs.
+  relative `/...` paths (excluding `//` and `..`) or `http://`/`https://` URLs.
 - **No redirects:** HTTP `3xx` redirects are blocked.
 - **Configurable file limits & validation:** Backend enforces configurable limits
   (defaults: `10 MB` documents, `5 MB` images) plus extension and magic-byte
@@ -39,11 +40,11 @@
 
 - `AppUser.description` uses `LONGTEXT`, `AppUser.notes` and `CompUser.notes`
   use `TEXT`, `appLink` allows 1024 chars, `resume`/`coverLetter`/`imageUrl`
-  allow 512 chars, and `company`/`jobTitle` allow 150 chars.
+  allow 512 chars, `company`/`jobTitle` allow 150 chars, `CompUser.title` allows
+  200 chars, `interviewTime` allows 16 chars (`HH:mm`), `preferredLanguage`
+  allows 10 chars (`en`|`es`), and `timezone` allows 64 chars (IANA `ZoneId`).
 
-## 5. Marketplace Packaging Compatibility Note
+## 5. Standalone Packaging & Full Limitations
 
-- This staging folder is named `job-tracker-skill/`, while `SKILL.md` declares
-  `name: job-tracker`. When publishing to Agensi.io or installing under
-  `.agents/skills/`, package/rename the installed folder to `job-tracker/` if
-  the target platform requires folder name to match `SKILL.md` `name`.
+- The skill root folder is named `job-tracker/`, matching `SKILL.md` frontmatter `name: job-tracker` per the Agent Skills specification.
+- See [LIMITATIONS.md](../LIMITATIONS.md) for the complete list of backend, CLI, pagination, schema, and endpoint limitations.

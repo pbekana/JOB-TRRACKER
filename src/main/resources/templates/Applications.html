@@ -3,238 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Applications</title>
+    <title>Applications — JobTracker</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/application.css}">
     <script th:src="@{/js/darkmode.js}"></script>
+    <script th:src="@{/js/i18n.js}"></script>
 </head>
-<body>
-<div class="container">
-    <div class="top">
-        <div class="container2">
-            <div class="icon">
-                <div class="icon1">
+<body data-page-title-i18n="apps.pageTitle">
 
-                    <img src="/images/886e770a-b523-4bc5-b893-a6c2272e507c.png" id="img">
+<div th:replace="~{fragments/header :: navbar('applications', false)}"></div>
 
-                </div>
+<main class="apps-main">
+    <section class="apps-card">
+        <h1 id="para1" class="apps-heading" data-i18n="apps.addNewHeading">Add New Application</h1>
+
+        <div class="apps-form-grid">
+            <div class="apps-field">
+                <label for="company" data-i18n="apps.companyLabel">Company Name</label>
+                <input type="text" id="company" maxlength="150" data-i18n-placeholder="apps.companyPlaceholder" placeholder="Enter company name">
             </div>
-            <div class="title">
-                <h2 id="topic">JobTracker</h2>
+
+            <div class="apps-field">
+                <label for="job" data-i18n="apps.jobTitleLabel">Job Title</label>
+                <input type="text" id="job" maxlength="150" data-i18n-placeholder="apps.jobTitlePlaceholder" placeholder="Enter job title">
+            </div>
+
+            <div class="apps-field apps-field--full">
+                <label for="description" data-i18n="apps.descriptionLabel">Job Description</label>
+                <textarea id="description" data-i18n-placeholder="apps.descriptionPlaceholder" placeholder="Optional job description"></textarea>
+            </div>
+
+            <div class="apps-field Resume">
+                <label for="resume-upload" data-i18n="apps.resumeLabel">Resume</label>
+                <input type="file" id="resume-upload" accept=".pdf,.doc,.docx,.txt,.rtf">
+            </div>
+
+            <div class="apps-field cover">
+                <label for="cover-upload" data-i18n="apps.coverLetterLabel">Cover Letter</label>
+                <input type="file" id="cover-upload" accept=".pdf,.doc,.docx,.txt,.rtf">
+            </div>
+
+            <div class="apps-field application-link">
+                <label for="app-link" data-i18n="apps.appLinkLabel">Application Link</label>
+                <input type="text" id="app-link" data-i18n-placeholder="apps.appLinkPlaceholder" placeholder="https://...">
+            </div>
+
+            <div class="apps-field Status">
+                <label for="status-select" data-i18n="apps.statusLabel">Status</label>
+                <select id="status-select">
+                    <option value="APPLIED" data-i18n="status.APPLIED">Applied</option>
+                    <option value="INTERVIEWING" data-i18n="status.INTERVIEWING">Interviewing</option>
+                    <option value="OFFER" data-i18n="status.OFFER">Offer</option>
+                    <option value="REJECTED" data-i18n="status.REJECTED">Rejected</option>
+                </select>
+            </div>
+
+            <div class="apps-field Interview">
+                <label for="interview-date" data-i18n="apps.interviewDateLabel">Interview Date</label>
+                <input type="date" id="interview-date">
+            </div>
+
+            <div class="apps-field">
+                <label for="interview-time" data-i18n="apps.interviewTimeLabel">Interview Time</label>
+                <input type="time" id="interview-time">
+            </div>
+
+            <div class="apps-field apps-field--full">
+                <label for="notes" data-i18n="apps.notesLabel">Notes</label>
+                <textarea id="notes" data-i18n-placeholder="apps.notesPlaceholder" placeholder="Optional notes"></textarea>
+            </div>
+
+            <div class="apps-field apps-field--full">
+                <label class="apps-checkbox-row">
+                    <input type="checkbox" id="create-kanban-card">
+                    <span data-i18n="apps.createKanbanLabel">Also create a linked Kanban card</span>
+                </label>
             </div>
         </div>
-        <div class="link">
-            <nav>
-                <div class="dash">
-                    <a th:href="@{/}"><p id="dash">Dashboard</p></a>
-                </div>
-                <div class="application">
-                    <a th:href="@{/Applications}"><p id="application">Application</p></a>
-                </div>
-                <div class="setting">
-                    <a th:href="@{/Settings}"><p id="setting">Settings</p></a>
-                </div>
-            </nav>
-           <div class="IMG-container">
-               <a href="#" class="prof-container"><img src="/images/Depth 4, Frame 1.png" alt="profile image" class="prof-image"></a>
-               <div id="container-profile" hidden="true">
-                  <h2 id="username" class="hidden"  >John Doe</h2>
-                  <p id="userBio"  class="hidden">Web Developer</p>
-                  <button onclick="editProfile()" id="prof-btn"  class="hidden">Edit Profile</button>
-                  <button type="button" onclick="window.jtAuth && window.jtAuth.logout()">Logout</button>
-               </div>
-           </div>
+
+        <div class="apps-form-actions">
+            <button type="button" class="jt-btn-primary btns" data-i18n="apps.saveBtn">Save Application</button>
+            <button type="button" id="cancel-edit-btn" class="jt-btn-secondary" hidden data-i18n="apps.cancelEditBtn">Cancel Edit</button>
+            <button type="button" class="jt-btn-secondary btns1" data-i18n="apps.viewBtn">Refresh List</button>
         </div>
-    </div>
-    <div class="secondContainer">
-        <div class="thirdContainer">
-            <div class="container-1">
-                <div class="sub-container">
-                    <h1 id="para1">Add New Application</h1>
-                </div>
-            </div>
 
-            <div class="fcontainer">
-                <div class="all-container">
-                    <div class="para">
-                        <p id="para-para">Compnay Name</p>
-                    </div>
+        <p id="Status" class="apps-status-msg"></p>
+    </section>
 
-                    <div class="padding">
-                        <label for="company"></label>
-                        <input type="text" id="company" placeholder="Enter company name">
-                    </div>
-                </div>
-            </div>
-
-            <div class="scontainer">
-                <div class="all-container">
-                    <div class="para">
-                        <p id="para-para">Job Title</p>
-                    </div>
-                    <div class="padding">
-                        <label for="job"></label>
-                        <input type="text" id="job"  placeholder="Enter job title">
-                    </div>
-                </div>
-            </div>
-
-            <div class="tcontainer">
-                <div class="form-group2">
-                    <div class="para">
-                        <p id="para-para">Job Description</p>
-                    </div>
-                    <div>
-                        <label for="description"></label>
-                        <textarea class="confirmation2" id="description"></textarea>
-                    </div>
-                </div>
-            </div>
-
-            <div class="Resume">
-                <div class="all-container">
-                    <div class="para">
-                        <p id="para-para">Resume</p>
-                    </div>
-
-                    <div class="padding">
-                        <label for="resume-upload"></label>
-                        <input type="file" id="resume-upload" accept=".pdf,.doc,.docx,.txt,.rtf" placeholder="Upload resume">
-                    </div>
-                </div>
-            </div>
-
-            <div class="cover">
-                <div class="all-container">
-                    <div class="para">
-                        <p id="para-para">Cover leter</p>
-                    </div>
-
-                    <div class="padding">
-                        <label for="cover-upload"></label>
-                        <input type="file" id="cover-upload" accept=".pdf,.doc,.docx,.txt,.rtf">
-                    </div>
-                </div>
-            </div>
-
-            <div class="application-link">
-                <div class="all-container">
-                    <div class="para">
-                        <p id="para-para">Application Link</p>
-                    </div>
-
-                    <div class="padding">
-                        <label for="app-link"></label>
-                        <input type="text" id="app-link" placeholder="Enter Application Link">
-                    </div>
-                </div>
-            </div>
-
-            <div class="Status">
-                <div class="all-container">
-                    <div class="para">
-                        <p id="para-para">Status</p>
-                    </div>
-
-                    <div class="padding">
-                        <label for="status-select"></label>
-                        <select id="status-select">
-                            <option value="APPLIED">Applied</option>
-                            <option value="INTERVIEWING">Interview</option>
-                            <option value="OFFER">Offered</option>
-                            <option value="REJECTED">Rejected</option>
-
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="Interview">
-                <div class="all-container">
-                    <div class="para">
-                        <p id="para-para">Interview Date</p>
-                    </div>
-
-                    <div class="padding">
-                        <label for="interview-date">Select Date</label>
-                        <input type="date" id="interview-date">
-                    </div>
-                </div>
-            </div>
-
-            <div class="Notes">
-                <div class="Notes-container">
-                    <div class="para">
-                        <p id="para-para">Notes</p>
-                    </div>
-
-                    <div class="notes">
-                        <label for="notes"></label>
-                        <textarea name="notes" id="notes"></textarea>
-                    </div>
-                </div>
-            </div>
-
-            <div class="kanban-opt" style="padding: 8px 16px; display: flex; align-items: center; gap: 8px;">
-                <input type="checkbox" id="create-kanban-card">
-                <label for="create-kanban-card">Also create a linked Kanban card</label>
-            </div>
-
-            <div class="ten-container" style="display: flex; gap: 12px; align-items: center;">
-                <div class="from-group9">
-                    <button type="button" class="btns">Save Application</button>
-                </div>
-
-                <div>
-                    <button type="button" id="cancel-edit-btn" hidden style="padding: 8px 14px; border-radius: 8px; border: 1px solid #d1d5db; cursor: pointer;">Cancel Edit</button>
-                </div>
-
-                <div class="lbutton">
-                    <button type="button" class="btns1">view Aplication</button>
-                </div>
-            </div>
-            <p id="Status"></p>
-
-            <div class="saved-applications" style="width: 100%; margin-top: 16px;">
-                <h2 id="saved">Saved Applications</h2>
-                <div id="filter-bar" style="display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center;">
-                    <input type="text" id="filter-keyword" placeholder="Keyword search..." style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
-                    <input type="text" id="filter-company" placeholder="Company..." style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
-                    <select id="filter-status" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
-                        <option value="">All Statuses</option>
-                        <option value="APPLIED">Applied</option>
-                        <option value="INTERVIEWING">Interviewing</option>
-                        <option value="OFFER">Offer</option>
-                        <option value="REJECTED">Rejected</option>
-                    </select>
-                    <input type="date" id="filter-interview-date" title="Filter by interview date" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
-                    <select id="filter-sort" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
-                        <option value="id,desc">Newest First</option>
-                        <option value="id,asc">Oldest First</option>
-                        <option value="company,asc">Company (A-Z)</option>
-                        <option value="interviewDate,asc">Interview Date</option>
-                        <option value="status,asc">Status</option>
-                    </select>
-                    <select id="filter-size" style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;">
-                        <option value="5">5 / page</option>
-                        <option value="10" selected>10 / page</option>
-                        <option value="20">20 / page</option>
-                    </select>
-                    <button type="button" id="filter-apply-btn" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb; color: #fff; cursor: pointer;">Search</button>
-                    <button type="button" id="filter-reset-btn" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #d1d5db; cursor: pointer;">Reset</button>
-                </div>
-                <div id="appList"></div>
-                <div id="pagination-bar" style="display: flex; align-items: center; gap: 12px; margin-top: 10px;">
-                    <button type="button" id="prev-page-btn" disabled style="padding: 6px 12px; border-radius: 6px; border: 1px solid #d1d5db; cursor: pointer;">Previous</button>
-                    <span id="page-info"></span>
-                    <button type="button" id="next-page-btn" disabled style="padding: 6px 12px; border-radius: 6px; border: 1px solid #d1d5db; cursor: pointer;">Next</button>
-                </div>
-            </div>
-
+    <section id="app-inline-timeline" class="apps-card inline-timeline-card" hidden>
+        <div class="inline-timeline-header">
+            <h2 id="inline-timeline-title" data-i18n="apps.activityTitle">Application Activity Timeline</h2>
+            <a id="inline-timeline-full-link" th:href="@{/Timeline}" class="jt-notif-link" data-i18n="apps.viewInTimeline">Open full Timeline</a>
         </div>
-    </div>
-</div>
+        <div id="inline-timeline-events" class="inline-timeline-list"></div>
+    </section>
+
+    <section class="apps-card saved-applications">
+        <h2 id="saved" class="saved-header" data-i18n="apps.savedHeading">Saved Applications</h2>
+
+        <div id="filter-bar" class="apps-filter-bar">
+            <input type="text" id="filter-keyword" data-i18n-placeholder="apps.keywordPlaceholder" placeholder="Keyword search...">
+            <input type="text" id="filter-company" data-i18n-placeholder="apps.companyFilterPlaceholder" placeholder="Company...">
+            <select id="filter-status">
+                <option value="" data-i18n="apps.allStatuses">All Statuses</option>
+                <option value="APPLIED" data-i18n="status.APPLIED">Applied</option>
+                <option value="INTERVIEWING" data-i18n="status.INTERVIEWING">Interviewing</option>
+                <option value="OFFER" data-i18n="status.OFFER">Offer</option>
+                <option value="REJECTED" data-i18n="status.REJECTED">Rejected</option>
+            </select>
+            <input type="date" id="filter-interview-date">
+            <select id="filter-sort">
+                <option value="id,desc" data-i18n="apps.sortNewest">Newest First</option>
+                <option value="id,asc" data-i18n="apps.sortOldest">Oldest First</option>
+                <option value="company,asc" data-i18n="apps.sortCompany">Company (A-Z)</option>
+                <option value="interviewDate,asc" data-i18n="apps.sortInterviewDate">Interview Date</option>
+                <option value="status,asc" data-i18n="apps.sortStatus">Status</option>
+            </select>
+            <select id="filter-size">
+                <option value="5" data-i18n="apps.perPage5">5 / page</option>
+                <option value="10" selected data-i18n="apps.perPage10">10 / page</option>
+                <option value="20" data-i18n="apps.perPage20">20 / page</option>
+            </select>
+            <div class="apps-filter-actions">
+                <button type="button" id="filter-apply-btn" class="jt-btn-primary" data-i18n="common.search">Search</button>
+                <button type="button" id="filter-reset-btn" class="jt-btn-secondary" data-i18n="common.reset">Reset</button>
+            </div>
+        </div>
+
+        <div id="appList" class="jt-table-wrap"></div>
+
+        <div id="pagination-bar" class="apps-pagination">
+            <span id="page-info"></span>
+            <div style="display:flex;gap:8px;">
+                <button type="button" id="prev-page-btn" class="jt-btn-secondary" disabled data-i18n="common.previous">Previous</button>
+                <button type="button" id="next-page-btn" class="jt-btn-secondary" disabled data-i18n="common.next">Next</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div id="toast-container"></div>
+
 <script th:src="@{/js/notifications.js}"></script>
 <script th:src="@{/js/application.js}"></script>
-
 </body>
 </html>

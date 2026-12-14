@@ -1,0 +1,794 @@
+/* ==========================================================================
+   JobTracker Shared Styles (Navigation, Notifications, Modals, Toasts, Responsive)
+   ========================================================================== */
+
+:root {
+    --jt-bg: #ffffff;
+    --jt-surface: #ffffff;
+    --jt-surface-subtle: #f0f2f5;
+    --jt-border: #e5e8eb;
+    --jt-text: #121417;
+    --jt-text-muted: #61758a;
+    --jt-primary: #0d80f2;
+    --jt-primary-hover: #0a68c7;
+    --jt-danger: #dc2626;
+    --jt-success: #16a34a;
+    --jt-warning: #d97706;
+    --jt-header-height: 65px;
+    --jt-shadow-sm: 0 2px 8px rgba(18, 20, 23, 0.06);
+    --jt-shadow-md: 0 10px 28px rgba(18, 20, 23, 0.14);
+}
+
+html.dark-mode {
+    --jt-bg: #121826;
+    --jt-surface: #1b2436;
+    --jt-surface-subtle: #253047;
+    --jt-border: #334155;
+    --jt-text: #f1f5f9;
+    --jt-text-muted: #94a3b8;
+    --jt-primary: #3b82f6;
+    --jt-primary-hover: #2563eb;
+    background-color: var(--jt-bg);
+    color: var(--jt-text);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+    font-family: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--jt-text);
+    background-color: var(--jt-bg);
+}
+
+html.dark-mode body {
+    background-color: var(--jt-bg);
+    color: var(--jt-text);
+}
+
+img,
+svg {
+    max-width: 100%;
+}
+
+/* ---------------- Unified Top Header & Navigation ---------------- */
+.jt-header {
+    width: 100%;
+    min-height: var(--jt-header-height);
+    padding: 10px 28px;
+    border-bottom: 1px solid var(--jt-border);
+    background: var(--jt-surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+}
+
+.jt-header-left {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.jt-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--jt-text);
+    font-weight: 700;
+    font-size: 18px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.jt-brand-logo {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: block;
+    border-radius: 4px;
+}
+
+.jt-nav-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--jt-border);
+    background: var(--jt-surface-subtle);
+    color: var(--jt-text);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.jt-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+.jt-nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--jt-text);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.jt-nav-link:hover {
+    background: var(--jt-surface-subtle);
+    color: var(--jt-primary);
+}
+
+.jt-nav-link.active {
+    background: rgba(13, 128, 242, 0.12);
+    color: var(--jt-primary);
+    font-weight: 600;
+}
+
+.jt-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    position: relative;
+}
+
+/* Header Search Input (Timeline or global) */
+.jt-header-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--jt-surface-subtle);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 12px;
+    min-width: 140px;
+    max-width: 220px;
+}
+
+.jt-header-search:focus-within {
+    border-color: var(--jt-primary);
+}
+
+.jt-header-search input {
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    min-width: 0;
+    font-size: 14px;
+    color: var(--jt-text);
+}
+
+.jt-header-search input::placeholder {
+    color: var(--jt-text-muted);
+}
+
+/* Quick Language Toggle in Header */
+.jt-lang-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--jt-border);
+    background: var(--jt-surface-subtle);
+    color: var(--jt-text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.jt-lang-pill:hover {
+    border-color: var(--jt-primary);
+    color: var(--jt-primary);
+}
+
+/* ---------------- Notification Bell & Drawer ---------------- */
+.jt-notif-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.jt-notif-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--jt-border);
+    background: var(--jt-surface-subtle);
+    color: var(--jt-text);
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.jt-notif-btn:hover {
+    border-color: var(--jt-primary);
+}
+
+.jt-notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--jt-danger);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.jt-notif-badge[hidden] {
+    display: none;
+}
+
+.jt-notif-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(390px, calc(100vw - 24px));
+    max-height: min(480px, 75vh);
+    background: var(--jt-surface);
+    border: 1px solid var(--jt-border);
+    border-radius: 12px;
+    box-shadow: var(--jt-shadow-md);
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.jt-notif-panel[hidden] {
+    display: none;
+}
+
+.jt-notif-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--jt-border);
+    background: var(--jt-surface-subtle);
+}
+
+.jt-notif-panel-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--jt-text);
+}
+
+.jt-notif-markall-btn {
+    background: transparent;
+    border: none;
+    color: var(--jt-primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+}
+
+.jt-notif-markall-btn:hover {
+    background: rgba(13, 128, 242, 0.1);
+}
+
+.jt-notif-list {
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.jt-notif-item {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--jt-border);
+    background: var(--jt-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.jt-notif-item.unread {
+    border-left: 3px solid var(--jt-primary);
+    background: rgba(13, 128, 242, 0.04);
+}
+
+.jt-notif-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.jt-notif-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.jt-notif-tag--job {
+    background: rgba(13, 128, 242, 0.14);
+    color: var(--jt-primary);
+}
+
+.jt-notif-tag--reminder {
+    background: rgba(217, 119, 6, 0.15);
+    color: var(--jt-warning);
+}
+
+.jt-notif-tag--now {
+    background: rgba(220, 38, 38, 0.14);
+    color: var(--jt-danger);
+}
+
+.jt-notif-time {
+    font-size: 12px;
+    color: var(--jt-text-muted);
+    font-weight: 500;
+}
+
+.jt-notif-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--jt-text);
+    overflow-wrap: anywhere;
+}
+
+.jt-notif-meta {
+    margin: 0;
+    font-size: 12px;
+    color: var(--jt-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.jt-notif-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+    flex-wrap: wrap;
+}
+
+.jt-notif-link {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--jt-primary);
+    text-decoration: none;
+}
+
+.jt-notif-link:hover {
+    text-decoration: underline;
+}
+
+.jt-notif-read-btn {
+    background: var(--jt-surface-subtle);
+    border: 1px solid var(--jt-border);
+    color: var(--jt-text);
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.jt-notif-empty {
+    padding: 24px 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--jt-text-muted);
+}
+
+/* ---------------- Profile Button & Dropdown ---------------- */
+.jt-profile-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.jt-avatar-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--jt-border);
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.jt-avatar-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.jt-profile-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 220px;
+    max-width: calc(100vw - 24px);
+    background: var(--jt-surface);
+    border: 1px solid var(--jt-border);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: var(--jt-shadow-md);
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.jt-profile-menu[hidden] {
+    display: none;
+}
+
+.jt-profile-email {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--jt-text);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.jt-profile-role {
+    font-size: 12px;
+    color: var(--jt-text-muted);
+    margin: 0;
+}
+
+.jt-profile-divider {
+    border: none;
+    border-top: 1px solid var(--jt-border);
+    margin: 4px 0;
+}
+
+.jt-profile-menu-btn {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--jt-border);
+    background: var(--jt-surface-subtle);
+    color: var(--jt-text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+}
+
+.jt-profile-menu-btn:hover {
+    border-color: var(--jt-primary);
+}
+
+.jt-profile-menu-btn--danger {
+    background: rgba(220, 38, 38, 0.08);
+    color: var(--jt-danger);
+    border-color: rgba(220, 38, 38, 0.25);
+}
+
+/* ---------------- Shared Modals & Overlays ---------------- */
+.jt-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 2000;
+    transition: opacity 0.2s ease;
+}
+
+.jt-modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    background: var(--jt-surface);
+    color: var(--jt-text);
+    border: 1px solid var(--jt-border);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: var(--jt-shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.jt-modal-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--jt-text);
+}
+
+.jt-modal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.jt-modal-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--jt-text);
+}
+
+.jt-modal-field input,
+.jt-modal-field select,
+.jt-modal-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--jt-border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--jt-surface);
+    color: var(--jt-text);
+}
+
+.jt-modal-field textarea {
+    min-height: 84px;
+    resize: vertical;
+}
+
+.jt-modal-field input:focus,
+.jt-modal-field select:focus,
+.jt-modal-field textarea:focus {
+    outline: none;
+    border-color: var(--jt-primary);
+    box-shadow: 0 0 0 3px rgba(13, 128, 242, 0.14);
+}
+
+.jt-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.jt-btn-confirm,
+.jt-btn-primary {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: none;
+    background: var(--jt-primary);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.jt-btn-confirm:hover,
+.jt-btn-primary:hover {
+    background: var(--jt-primary-hover);
+}
+
+.jt-btn-confirm:disabled,
+.jt-btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.jt-btn-cancel,
+.jt-btn-secondary {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--jt-border);
+    background: var(--jt-surface-subtle);
+    color: var(--jt-text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.jt-btn-danger {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(220, 38, 38, 0.35);
+    background: rgba(220, 38, 38, 0.1);
+    color: var(--jt-danger);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* ---------------- Toast Container & SSE Toasts ---------------- */
+#toast-container {
+    position: fixed;
+    top: auto;
+    bottom: 20px;
+    right: 20px;
+    left: auto;
+    z-index: 2500;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    width: min(360px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.sse-toast {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #1e293b;
+    color: #ffffff;
+    font-size: 13.5px;
+    line-height: 1.4;
+    box-shadow: var(--jt-shadow-md);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: auto;
+    overflow-wrap: anywhere;
+}
+
+.sse-toast--visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.sse-toast--success {
+    background: #15803d;
+}
+
+.sse-toast--error {
+    background: #b91c1c;
+}
+
+.sse-toast--warning {
+    background: #b45309;
+}
+
+.sse-toast--info {
+    background: #0369a1;
+}
+
+.sse-toast-dismiss {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+    opacity: 0.85;
+    flex-shrink: 0;
+}
+
+.sse-toast-dismiss:hover {
+    opacity: 1;
+}
+
+/* ---------------- Shared Table Wrapper ---------------- */
+.jt-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--jt-border);
+    border-radius: 10px;
+    background: var(--jt-surface);
+}
+
+/* ---------------- Responsive Breakpoints ---------------- */
+@media (max-width: 960px) {
+    .jt-header {
+        padding: 10px 16px;
+        flex-wrap: wrap;
+    }
+
+    .jt-nav-toggle {
+        display: inline-flex;
+    }
+
+    .jt-nav {
+        display: none;
+        width: 100%;
+        order: 10;
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: 8px;
+        border-top: 1px solid var(--jt-border);
+    }
+
+    .jt-header.jt-nav-open .jt-nav {
+        display: flex;
+    }
+
+    .jt-header-left {
+        flex: 1 1 auto;
+    }
+
+    .jt-header-search {
+        display: none;
+    }
+}
+
+@media (max-width: 520px) {
+    .jt-header {
+        padding: 8px 12px;
+        gap: 8px;
+    }
+
+    .jt-brand span {
+        font-size: 16px;
+    }
+
+    .jt-notif-panel {
+        position: fixed;
+        top: calc(var(--jt-header-height) + 6px);
+        right: 12px;
+        left: 12px;
+        width: auto;
+    }
+
+    .jt-modal {
+        padding: 16px;
+    }
+
+    #toast-container {
+        bottom: 12px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+    }
+}

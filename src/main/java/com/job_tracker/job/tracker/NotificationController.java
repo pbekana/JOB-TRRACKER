@@ -1,10 +1,14 @@
 package com.job_tracker.job.tracker;
 
+import com.job_tracker.job.tracker.dto.NotificationListResponse;
+import com.job_tracker.job.tracker.dto.NotificationResponse;
 import com.job_tracker.job.tracker.service.CurrentUserService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/notifications")
@@ -21,9 +25,27 @@ public class NotificationController {
         this.currentUserService = currentUserService;
     }
 
-    @GetMapping("/stream")
+    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream() {
-        Long userId = currentUserService.requireCurrentUser().getId();
+        Long userId = currentUserService.requireCurrentUserId();
         return notificationService.addEmitter(userId);
+    }
+
+    @GetMapping
+    public ResponseEntity<NotificationListResponse> listNotifications(
+            @RequestParam(defaultValue = "false") boolean unreadOnly
+    ) {
+        return ResponseEntity.ok(notificationService.listForCurrentUser(unreadOnly));
+    }
+
+    @PatchMapping("/{id}/read")
+    public ResponseEntity<NotificationResponse> markRead(@PathVariable Long id) {
+        return ResponseEntity.ok(notificationService.markRead(id));
+    }
+
+    @PostMapping("/read-all")
+    public ResponseEntity<Map<String, Integer>> markAllRead() {
+        int marked = notificationService.markAllRead();
+        return ResponseEntity.ok(Map.of("markedRead", marked));
     }
 }

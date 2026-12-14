@@ -4,66 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resources — JobTracker</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/resources.css}">
     <script th:src="@{/js/darkmode.js}"></script>
+    <script th:src="@{/js/i18n.js}"></script>
 </head>
-<body>
+<body data-page-title-i18n="resources.pageTitle">
 
-<header>
-    <div class="header-brand">
-        <img th:src="@{/images/886e770a-b523-4bc5-b893-a6c2272e507c.png}"
-             alt="JobTracker logo" class="header-logo">
-        <span class="header-title">JobTracker</span>
-    </div>
-    <nav class="header-nav">
-        <a th:href="@{/}">Dashboard</a>
-        <a th:href="@{/Applications}">Applications</a>
-        <a th:href="@{/Settings}">Settings</a>
-        <a th:href="@{/Contacts}">Contacts</a>
-    </nav>
-    <img th:src="@{/images/Depth 4, Frame 1.png}"
-         alt="Profile" class="header-avatar">
-</header>
+<div th:replace="~{fragments/header :: navbar('resources', false)}"></div>
 
 <main class="resources-main">
-    <h1 class="resources-heading">Resources</h1>
-    <p class="resources-subheading">Useful links and tools for your job search</p>
+    <h1 class="resources-heading" data-i18n="resources.heading">Resources</h1>
+    <p class="resources-subheading" data-i18n="resources.subheading">Useful links and tools for your job search</p>
 
     <div class="resources-grid">
-
         <div class="resource-card">
             <div class="resource-card-icon">💼</div>
-            <p class="resource-card-title">LinkedIn</p>
-            <p class="resource-card-desc">
-                Connect with professionals and explore job opportunities on LinkedIn.
-            </p>
-            <a href="https://linkedin.com/in/peterbekana" target="_blank"
-               class="resource-card-link">Visit LinkedIn</a>
+            <p class="resource-card-title" data-i18n="resources.linkedinTitle">LinkedIn</p>
+            <p class="resource-card-desc" data-i18n="resources.linkedinDesc">Connect with professionals and explore job opportunities on LinkedIn.</p>
+            <a href="https://linkedin.com/in/peterbekana" target="_blank" rel="noopener noreferrer" class="resource-card-link" data-i18n="resources.linkedinLink">Visit LinkedIn</a>
         </div>
 
         <div class="resource-card">
             <div class="resource-card-icon">🐙</div>
-            <p class="resource-card-title">GitHub</p>
-            <p class="resource-card-desc">
-                Browse open-source projects and explore my code repositories on GitHub.
-            </p>
-            <a href="https://github.com/peterbekana" target="_blank"
-               class="resource-card-link">Visit GitHub</a>
+            <p class="resource-card-title" data-i18n="resources.githubTitle">GitHub</p>
+            <p class="resource-card-desc" data-i18n="resources.githubDesc">Browse open-source projects and explore repositories on GitHub.</p>
+            <a href="https://github.com/peterbekana" target="_blank" rel="noopener noreferrer" class="resource-card-link" data-i18n="resources.githubLink">Visit GitHub</a>
         </div>
 
         <div class="resource-card">
             <div class="resource-card-icon">✍️</div>
-            <p class="resource-card-title">Medium Blog</p>
-            <p class="resource-card-desc">
-                Read articles on software engineering, career tips, and technology trends.
-            </p>
-            <a href="https://medium.com/@peterbekana" target="_blank"
-               class="resource-card-link">Read Blog</a>
+            <p class="resource-card-title" data-i18n="resources.blogTitle">Medium Blog</p>
+            <p class="resource-card-desc" data-i18n="resources.blogDesc">Read articles on software engineering, career tips, and technology trends.</p>
+            <a href="https://medium.com/@peterbekana" target="_blank" rel="noopener noreferrer" class="resource-card-link" data-i18n="resources.blogLink">Read Blog</a>
         </div>
-
     </div>
 </main>
 
+<div id="toast-container"></div>
 <script th:src="@{/js/notifications.js}"></script>
 </body>
 </html>

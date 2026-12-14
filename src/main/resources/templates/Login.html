@@ -3,201 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Account &amp; Login — JobTracker</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/Login.css}">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script th:src="@{/js/darkmode.js}"></script>
+    <script th:src="@{/js/i18n.js}"></script>
 </head>
-<body th:attr="data-google-client-id=${googleClientId}">
-<div class="container">
-    <header>
-        <div class="left-head">
-            <div class="title-icon">
-                <div class="title-container">
-                    <img src="/images/Depth 4, Frame 0.png" class="img">
-                </div>
-            </div>
+<body th:attr="data-google-client-id=${googleClientId}" data-page-title-i18n="login.pageTitle">
 
-
-            <div class="title">
-                <h2 class="para">Job Tracker</h2>
-            </div>
-        </div>
-
-        <div class="rigth-head">
-            <nav class="home-container">
-                <div class="home">
-                    <a th:href="@{/}"><p class="para">Home</p></a>
-                </div>
-                <div class="about">
-                    <a th:href="@{/About}"><p class="para">About</p></a>
-                </div>
-                <div class="contact">
-                    <a th:href="@{/Contacts}"><p class="para">Contact</p></a>
-                </div>
-            </nav>
-
-            <div class="login-container">
-                <div class="login">
-                    <button class="submit-btn"><p class="para-login">Login</p></button>
-                </div>
-
-                <div class="signup">
-                    <button  type="submit"><p class="para-signin">Sign In</p></button>
-
-                </div>
-
-            </div>
-        </div>
-    </header>
-
-    <div class="second-container">
-        <div class="third-container">
-            <div class="manage-account">
-
-                <p class="para-account">Manage Your Account</p>
-
-            </div>
-
-            <div class="SIGNIN-container">
-                <div class="SIGNIN">
-                    <button type="submit"><p id="para-ls">Sign UP</p></button>
-                </div>
-            </div>
-
-            <div class="demo-container">
-                <p id="demo"></p>
-            </div>
-
-            <div class="LOGIN-container">
-                <div class="LOGIN">
-                    <button type="submit"><p id="para-ll">Login In</p></button>
-                </div>
-            </div>
-
-            <div id="auth-session-banner" class="hidden" style="margin: 12px 0; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-                <div>
-                    <strong>Signed in as:</strong> <span id="signed-in-email"></span>
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    <a th:href="@{/}" style="padding: 6px 12px; border-radius: 6px; background: #2563eb; color: #fff; text-decoration: none;">Dashboard</a>
-                    <button type="button" id="logout-btn" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #d1d5db; cursor: pointer;">Logout</button>
-                </div>
-            </div>
-
-
-
-
-
-            <div class="google-img">
-                <div class=" google-img-btn">
-
-                   <div id="google-signin-btn"></div>
-                </div>
-            </div>
-
-
-            <div class="cloud-container">
-                <div class="toggle">
-                    <div class="cloud-synic">
-                        <p class="para-cloud">Cloud Sync</p>
-                    </div>
-
-                    <div class="synic-app">
-                        <p class="para-sync">Sync your application data with the cloud for seamless access across devices.</p>
-                    </div>
-                </div>
-
-                <label class="switch">
-                    <input type="checkbox">
-                    <span class="slider"></span>
-                </label>
-
-
-            </div>
-
-            <div class="Export">
-                <div class="sub-Export">
-                    <div class="Export-container">
-                        <p class="export-para">Export as Csv</p>
-                    </div>
-
-                    <div class="detail-export">
-                        <p class="detail-para">Export your job applications to a CSV file for offline analysis.</p>
-                    </div>
-                </div>
-
-                <div class="export-btn">
-                    <div class="export-btnContainer">
-                        <button type="submit"><p class="para-expButton">Export</p></button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="Export-pdf">
-                <div class="sub-ExportPdf">
-                    <div class="Export-containerPDF">
-                        <p class="export-paraPdf">Export as Pdf</p>
-                    </div>
-
-                    <div class="detail-exportPdf">
-                        <p class="detail-paraPdf">Generate a PDF report of your application progress for sharing or archiving.</p>
-                    </div>
-                </div>
-
-                <div class="export-btnPdf">
-                    <div class="export-btnContainerPdf">
-                        <button type="submit"><p class="para-expButtonPdf">Export</p></button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="security-container">
-                <p class="security-para">Security</p>
-            </div>
-
-            <div class="password">
-                <div class="sub-password">
-                    <div class="password-container">
-                        <p class="password-para">Change Password</p>
-                    </div>
-
-                    <div class="detail-password">
-                        <p class="detail-parapass">Change your password to maintain account security.</p>
-                    </div>
-                </div>
-
-                <div class="password-btn">
-                    <div class="password-btnContainer">
-                        <button type="submit"><p class="para-password">Change</p></button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="Delete">
-                <div class="delete-account">
-                    <div class="delete-container">
-                        <p class="delete-para">Delete Account</p>
-                    </div>
-
-                    <div class="detail-delete">
-                        <p class="detail-deletePara"> Delete your account and all associated data permanently.</p>
-                    </div>
-                </div>
-
-                <div class="delete-btn">
-                    <div class="delete-btnContainer">
-                        <button type="submit"><p class="para-Daccount">Delete</p></button>
-                    </div>
-                </div>
-            </div>
-
-
-
-
-        </div>
+<header class="jt-header" role="banner">
+    <div class="jt-header-left">
+        <a th:href="@{/}" class="jt-brand">
+            <img th:src="@{/images/Depth 4, Frame 0.png}" alt="JobTracker logo" class="jt-brand-logo">
+            <span data-i18n="nav.brand">JobTracker</span>
+        </a>
+        <nav class="jt-nav" aria-label="Primary">
+            <a th:href="@{/}" class="jt-nav-link" data-i18n="nav.home">Home</a>
+            <a th:href="@{/About}" class="jt-nav-link" data-i18n="nav.about">About</a>
+            <a th:href="@{/Contacts}" class="jt-nav-link" data-i18n="nav.contacts">Contacts</a>
+        </nav>
     </div>
-</div>
+
+    <div class="jt-header-actions">
+        <button type="button" id="jt-lang-toggle" class="jt-lang-pill" title="Switch language">EN</button>
+        <button type="button" id="header-login-btn" class="jt-btn-secondary" data-i18n="login.login">Log In</button>
+        <button type="button" id="header-signup-btn" class="jt-btn-primary" data-i18n="login.signUp">Sign Up</button>
+        <button type="button" id="jt-nav-toggle" class="jt-nav-toggle" data-i18n-aria="nav.menuAria" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+    </div>
+</header>
+
+<main class="login-page-main">
+    <section class="login-card">
+        <h1 class="login-heading" data-i18n="login.manageAccount">Manage Your Account</h1>
+
+        <div class="login-mode-row">
+            <button type="button" id="mode-login-btn" class="jt-btn-primary" data-i18n="login.login">Log In</button>
+            <button type="button" id="mode-signup-btn" class="jt-btn-secondary" data-i18n="login.signUp">Sign Up</button>
+        </div>
+
+        <div id="demo"></div>
+
+        <div id="auth-session-banner" class="session-banner hidden">
+            <div style="overflow-wrap:anywhere;">
+                <strong data-i18n="common.signedInAs">Signed in as:</strong>
+                <span id="signed-in-email"></span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a th:href="@{/}" class="jt-btn-primary" style="text-decoration:none;" data-i18n="login.dashboardBtn">Dashboard</a>
+                <button type="button" id="logout-btn" class="jt-btn-secondary" data-i18n="common.logout">Logout</button>
+            </div>
+        </div>
+
+        <div id="google-signin-btn"></div>
+    </section>
+
+    <section id="account-tools-card" class="login-card hidden">
+        <div class="account-row cloud-container" style="border-top:none;padding-top:0;">
+            <div class="account-row-info">
+                <h3 data-i18n="login.cloudSync">Cloud Sync</h3>
+                <p data-i18n="login.cloudSyncDesc">Sync your application data with the cloud for seamless access across devices.</p>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="cloud-sync-toggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="account-row Export">
+            <div class="account-row-info">
+                <h3 data-i18n="login.exportCsv">Export as CSV</h3>
+                <p data-i18n="login.exportCsvDesc">Export your job applications to a CSV file for offline analysis.</p>
+            </div>
+            <button type="button" id="export-csv-btn" class="jt-btn-secondary" data-i18n="login.exportBtn">Export</button>
+        </div>
+
+        <div class="account-row Export-pdf">
+            <div class="account-row-info">
+                <h3 data-i18n="login.exportPdf">Export as PDF</h3>
+                <p data-i18n="login.exportPdfDesc">Generate a PDF report of your application timeline for sharing or archiving.</p>
+            </div>
+            <button type="button" id="export-pdf-btn" class="jt-btn-secondary" data-i18n="login.exportBtn">Export</button>
+        </div>
+
+        <div class="account-row password">
+            <div class="account-row-info">
+                <h3 data-i18n="login.changePassword">Change Password</h3>
+                <p data-i18n="login.changePasswordDesc">Change your password to maintain account security.</p>
+            </div>
+            <button type="button" id="change-password-btn" class="jt-btn-secondary" data-i18n="login.changeBtn">Change</button>
+        </div>
+
+        <div class="account-row Delete">
+            <div class="account-row-info">
+                <h3 data-i18n="login.deleteAccount">Delete Account</h3>
+                <p data-i18n="login.deleteAccountDesc">Delete your account and all associated data permanently.</p>
+            </div>
+            <button type="button" id="delete-account-btn" class="jt-btn-danger" data-i18n="login.deleteBtn">Delete</button>
+        </div>
+    </section>
+</main>
+
+<div id="toast-container"></div>
+
 <script th:src="@{/js/notifications.js}"></script>
 <script th:src="@{/js/Login.js}"></script>
 </body>

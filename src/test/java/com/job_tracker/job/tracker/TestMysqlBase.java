@@ -47,6 +47,7 @@ public abstract class TestMysqlBase {
         registry.add("spring.datasource.username", () -> user);
         registry.add("spring.datasource.password", () -> pass);
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
+        registry.add("spring.jpa.open-in-view", () -> "false");
         registry.add("spring.flyway.enabled", () -> "true");
         registry.add("spring.flyway.baseline-on-migrate", () -> "true");
         registry.add("spring.flyway.baseline-version", () -> "1");

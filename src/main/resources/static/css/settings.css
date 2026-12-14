@@ -1,118 +1,48 @@
-/* Settings Page Styles */
-*, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
+/* Settings Page Styles — Responsive & Dark Mode Compatible */
 body {
-    font-family: 'Inter', sans-serif;
-    background-color: #F0F2F5;
-    color: #121417;
+    background-color: var(--jt-bg, #ffffff);
+    color: var(--jt-text, #121417);
 }
 
-/* ---- Header / Nav ---- */
-.settings-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 24px;
-    height: 64px;
-    background: #FFFFFF;
-    border-bottom: 1px solid #E6E8EB;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-}
-
-.settings-header .header-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.settings-header .header-logo {
-    width: 32px;
-    height: 32px;
-}
-
-.settings-header .header-brand {
-    font-size: 18px;
-    font-weight: 700;
-    color: #121417;
-    text-decoration: none;
-}
-
-.settings-header nav {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-}
-
-.settings-header nav a {
-    font-size: 14px;
-    font-weight: 500;
-    color: #61758A;
-    text-decoration: none;
-    transition: color 0.2s;
-}
-
-.settings-header nav a:hover,
-.settings-header nav a.active {
-    color: #0D80F2;
-}
-
-.settings-header .header-right {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.settings-header .prof-img {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    object-fit: cover;
-    cursor: pointer;
-}
-
-/* ---- Main Wrapper ---- */
 .settings-main {
-    max-width: 960px;
+    width: 100%;
+    max-width: 860px;
     margin: 0 auto;
-    padding: 40px 20px;
+    padding: 32px 20px 64px;
+    box-sizing: border-box;
 }
 
 .settings-main h1 {
-    font-size: 28px;
+    font-size: clamp(24px, 3vw, 30px);
     font-weight: 700;
-    color: #121417;
-    margin-bottom: 24px;
+    color: var(--jt-text);
+    margin: 0 0 24px;
 }
 
-/* ---- Section Cards ---- */
 .settings-section {
-    background: #FFFFFF;
-    border: 1px solid #E6E8EB;
-    border-radius: 8px;
-    padding: 24px;
-    margin-bottom: 16px;
+    background: var(--jt-surface);
+    border: 1px solid var(--jt-border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--jt-shadow-sm);
 }
 
 .settings-section h2 {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 700;
-    color: #121417;
-    margin-bottom: 16px;
+    color: var(--jt-text);
+    margin: 0 0 14px;
 }
 
-/* ---- Row layout ---- */
 .settings-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
     padding: 12px 0;
-    border-bottom: 1px solid #F0F2F5;
+    border-bottom: 1px solid var(--jt-border);
 }
 
 .settings-row:last-child {
@@ -120,41 +50,51 @@ body {
     padding-bottom: 0;
 }
 
-.settings-row label,
-.settings-row span {
-    font-size: 14px;
-    color: #61758A;
-}
-
-.settings-row .settings-label-group {
+.settings-label-group {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
+    flex: 1 1 240px;
 }
 
-.settings-row .settings-label-group strong {
-    font-size: 15px;
+.settings-label-group strong {
+    font-size: 14.5px;
     font-weight: 600;
-    color: #121417;
+    color: var(--jt-text);
+}
+
+.settings-label-group span {
+    font-size: 13.5px;
+    color: var(--jt-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.settings-control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: 100%;
 }
 
 .settings-row select {
-    font-family: 'Inter', sans-serif;
+    font-family: inherit;
     font-size: 14px;
-    color: #121417;
-    background: #F0F2F5;
-    border: 1px solid #E6E8EB;
-    border-radius: 6px;
-    padding: 6px 12px;
+    color: var(--jt-text);
+    background: var(--jt-surface-subtle);
+    border: 1px solid var(--jt-border);
+    border-radius: 8px;
+    padding: 8px 12px;
     cursor: pointer;
     outline: none;
+    max-width: 100%;
 }
 
 .settings-row select:focus {
-    border-color: #0D80F2;
+    border-color: var(--jt-primary);
 }
 
-/* ---- Toggle Switch ---- */
 .switch {
     position: relative;
     display: inline-block;
@@ -172,95 +112,67 @@ body {
 .slider {
     position: absolute;
     cursor: pointer;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background-color: #E6E8EB;
+    inset: 0;
+    background-color: var(--jt-border);
     border-radius: 26px;
-    transition: background-color 0.3s;
+    transition: background-color 0.25s;
 }
 
 .slider::before {
-    content: '';
+    content: "";
     position: absolute;
     width: 20px;
     height: 20px;
     left: 3px;
     bottom: 3px;
-    background-color: #FFFFFF;
+    background-color: #ffffff;
     border-radius: 50%;
-    transition: transform 0.3s;
+    transition: transform 0.25s;
 }
 
 input:checked + .slider {
-    background-color: #0D80F2;
+    background-color: var(--jt-primary);
 }
 
 input:checked + .slider::before {
     transform: translateX(22px);
 }
 
-/* ---- Save Button ---- */
 .settings-save-btn {
-    display: block;
-    margin-top: 24px;
-    padding: 12px 32px;
-    background: #0D80F2;
-    color: #FFFFFF;
-    font-family: 'Inter', sans-serif;
+    margin-top: 8px;
+    padding: 12px 28px;
+    background: var(--jt-primary);
+    color: #ffffff;
+    font-family: inherit;
     font-size: 15px;
     font-weight: 600;
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background-color 0.15s ease;
 }
 
 .settings-save-btn:hover {
-    background: #0B6ED0;
+    background: var(--jt-primary-hover);
 }
 
-/* ---- Dark Mode Overrides ---- */
-/* ---- Dark Mode Overrides ---- */
-html.dark-mode body, body.dark-mode {
-    background-color: #1a1a2e;
-    color: #e0e0e0;
+.settings-save-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
-html.dark-mode .settings-header, body.dark-mode .settings-header {
-    background-color: #16213e;
-    border-color: #2a2a4e;
-}
+@media (max-width: 560px) {
+    .settings-main {
+        padding: 20px 14px 48px;
+    }
 
-html.dark-mode .settings-header .header-brand, body.dark-mode .settings-header .header-brand,
-html.dark-mode .settings-main h1, body.dark-mode .settings-main h1 {
-    color: #e0e0e0;
-}
+    .settings-section {
+        padding: 16px;
+    }
 
-html.dark-mode .settings-section, body.dark-mode .settings-section {
-    background-color: #16213e;
-    border-color: #2a2a4e;
-}
-
-html.dark-mode .settings-section h2, body.dark-mode .settings-section h2,
-html.dark-mode .settings-row .settings-label-group strong, body.dark-mode .settings-row .settings-label-group strong {
-    color: #e0e0e0;
-}
-
-html.dark-mode .settings-row, body.dark-mode .settings-row {
-    border-color: #2a2a4e;
-}
-
-html.dark-mode .settings-row label, body.dark-mode .settings-row label,
-html.dark-mode .settings-row span, body.dark-mode .settings-row span,
-html.dark-mode .settings-row .settings-label-group, body.dark-mode .settings-row .settings-label-group {
-    color: #b0b0b0;
-}
-
-html.dark-mode .settings-row select, body.dark-mode .settings-row select {
-    background: #0f3460;
-    border-color: #1a4a80;
-    color: #e0e0e0;
-}
-
-html.dark-mode .slider, body.dark-mode .slider {
-    background-color: #2a2a4e;
+    .settings-control-group,
+    .settings-row select,
+    .settings-save-btn {
+        width: 100%;
+    }
 }

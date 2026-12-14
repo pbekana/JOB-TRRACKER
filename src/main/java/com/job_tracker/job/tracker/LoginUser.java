@@ -32,6 +32,12 @@ public class LoginUser {
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
 
+    @Column(name = "preferred_language", nullable = false, length = 10)
+    private String preferredLanguage = "en";
+
+    @Column(nullable = false, length = 64)
+    private String timezone = "UTC";
+
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {
@@ -42,6 +48,12 @@ public class LoginUser {
         }
         if (role == null || role.isBlank()) {
             role = "USER";
+        }
+        if (preferredLanguage == null || preferredLanguage.isBlank()) {
+            preferredLanguage = "en";
+        }
+        if (timezone == null || timezone.isBlank()) {
+            timezone = "UTC";
         }
     }
 
@@ -92,5 +104,21 @@ public class LoginUser {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    public void setPreferredLanguage(String preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
+    }
+
+    public String getTimezone() {
+        return timezone;
+    }
+
+    public void setTimezone(String timezone) {
+        this.timezone = timezone;
     }
 }

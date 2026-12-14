@@ -3,6 +3,7 @@ package com.job_tracker.job.tracker.service;
 import com.job_tracker.job.tracker.*;
 import com.job_tracker.job.tracker.dto.JobCardRequest;
 import com.job_tracker.job.tracker.dto.JobCardResponse;
+import com.job_tracker.job.tracker.dto.JobCardUpdateRequest;
 import com.job_tracker.job.tracker.dto.JobStatusUpdateRequest;
 import com.job_tracker.job.tracker.exception.BadRequestException;
 import com.job_tracker.job.tracker.exception.ConflictException;
@@ -17,18 +18,26 @@ import java.util.List;
 @Service
 public class KanbanService {
 
+    private static final String DEFAULT_CARD_IMAGE = "/images/default-company.png";
+
     private final CompRepository compRepository;
     private final AppRepository appRepository;
     private final CurrentUserService currentUserService;
+    private final TimelineService timelineService;
+    private final NotificationService notificationService;
 
     public KanbanService(
             CompRepository compRepository,
             AppRepository appRepository,
-            CurrentUserService currentUserService
+            CurrentUserService currentUserService,
+            TimelineService timelineService,
+            NotificationService notificationService
     ) {
         this.compRepository = compRepository;
         this.appRepository = appRepository;
         this.currentUserService = currentUserService;
+        this.timelineService = timelineService;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -49,6 +58,7 @@ public class KanbanService {
         LoginUser owner = currentUserService.requireCurrentUser();
 
         AppUser linkedApp = null;
+        JobStatus prevLinkedStatus = null;
         if (request.applicationId() != null) {
             linkedApp = appRepository.findById(request.applicationId())
                     .orElseThrow(() -> new ResourceNotFoundException(
@@ -60,6 +70,7 @@ public class KanbanService {
             if (linkedApp.getKanbanCard() != null || compRepository.findByApplicationId(linkedApp.getId()).isPresent()) {
                 throw new ConflictException("This application already has a linked Kanban card.");
             }
+            prevLinkedStatus = linkedApp.getStatus();
         }
 
         String title = request.title() != null ? request.title().trim() : "";
@@ -101,7 +112,61 @@ public class KanbanService {
             linkedApp.setKanbanCard(card);
         }
 
-        return JobCardResponse.from(compRepository.save(card));
+        CompUser saved = compRepository.save(card);
+        if (linkedApp == null) {
+            notificationService.recordNewJobNotification(owner, null, saved);
+        } else if (prevLinkedStatus != linkedApp.getStatus()) {
+            timelineService.recordKanbanStatusChange(linkedApp, prevLinkedStatus);
+            if (linkedApp.getStatus() == JobStatus.REJECTED) {
+                notificationService.clearUnreadInterviewReminders(linkedApp.getId());
+            }
+        }
+        return JobCardResponse.from(saved);
+    }
+
+    @Transactional
+    public JobCardResponse updateCard(Long id, JobCardUpdateRequest request, boolean partial) {
+        CompUser card = requireOwnedCard(id);
+
+        if (!partial || request.title() != null) {
+            if (request.title() == null || request.title().isBlank()) {
+                throw new BadRequestException("Title cannot be blank.");
+            }
+            card.setTitle(request.title().trim());
+        }
+
+        if (!partial || request.date() != null) {
+            card.setDate(request.date() != null && !request.date().isBlank()
+                    ? request.date().trim()
+                    : LocalDate.now().toString());
+        }
+
+        if (!partial || request.notes() != null) {
+            card.setNotes(request.notes() != null ? request.notes().trim() : "");
+        }
+
+        if (!partial || request.imageUrl() != null) {
+            card.setImageUrl(resolveCardImageUrl(request.imageUrl()));
+        }
+
+        AppUser linkedApp = card.getApplication();
+        JobStatus previousAppStatus = linkedApp != null ? linkedApp.getStatus() : null;
+        if (request.status() != null && !request.status().isBlank()) {
+            KanbanStatus newStatus = KanbanStatus.fromString(request.status());
+            card.setStatus(newStatus.name());
+            if (linkedApp != null) {
+                linkedApp.setStatus(newStatus.toJobStatus());
+            }
+        }
+
+        CompUser saved = compRepository.save(card);
+        if (linkedApp != null && previousAppStatus != linkedApp.getStatus()) {
+            timelineService.recordKanbanStatusChange(linkedApp, previousAppStatus);
+            if (linkedApp.getStatus() == JobStatus.REJECTED) {
+                notificationService.clearUnreadInterviewReminders(linkedApp.getId());
+            }
+        }
+        return JobCardResponse.from(saved);
     }
 
     @Transactional
@@ -110,11 +175,20 @@ public class KanbanService {
         KanbanStatus newStatus = KanbanStatus.fromString(request.status());
         card.setStatus(newStatus.name());
 
-        if (card.getApplication() != null) {
-            card.getApplication().setStatus(newStatus.toJobStatus());
+        AppUser linkedApp = card.getApplication();
+        JobStatus previousAppStatus = linkedApp != null ? linkedApp.getStatus() : null;
+        if (linkedApp != null) {
+            linkedApp.setStatus(newStatus.toJobStatus());
         }
 
-        return JobCardResponse.from(compRepository.save(card));
+        CompUser saved = compRepository.save(card);
+        if (linkedApp != null && previousAppStatus != linkedApp.getStatus()) {
+            timelineService.recordKanbanStatusChange(linkedApp, previousAppStatus);
+            if (newStatus == KanbanStatus.REJECTED) {
+                notificationService.clearUnreadInterviewReminders(linkedApp.getId());
+            }
+        }
+        return JobCardResponse.from(saved);
     }
 
     @Transactional
@@ -136,5 +210,22 @@ public class KanbanService {
             throw new ForbiddenAccessException("You do not have permission to access this Kanban card.");
         }
         return card;
+    }
+
+    private String resolveCardImageUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.isBlank()) {
+            return DEFAULT_CARD_IMAGE;
+        }
+        String trimmed = rawUrl.trim();
+        if (trimmed.contains("..")) {
+            throw new BadRequestException("Image URL must not contain path traversal sequences.");
+        }
+        if (trimmed.startsWith("/uploads/")
+                || trimmed.startsWith("/images/")
+                || trimmed.startsWith("http://")
+                || trimmed.startsWith("https://")) {
+            return trimmed;
+        }
+        throw new BadRequestException("Image URL must start with /uploads/, /images/, http://, or https://.");
     }
 }

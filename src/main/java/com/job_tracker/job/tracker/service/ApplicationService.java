@@ -15,6 +15,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -32,15 +34,18 @@ public class ApplicationService {
     private final AppRepository appRepository;
     private final CurrentUserService currentUserService;
     private final NotificationService notificationService;
+    private final TimelineService timelineService;
 
     public ApplicationService(
             AppRepository appRepository,
             CurrentUserService currentUserService,
-            NotificationService notificationService
+            NotificationService notificationService,
+            TimelineService timelineService
     ) {
         this.appRepository = appRepository;
         this.currentUserService = currentUserService;
         this.notificationService = notificationService;
+        this.timelineService = timelineService;
     }
 
     @Transactional
@@ -64,11 +69,8 @@ public class ApplicationService {
         }
 
         AppUser saved = appRepository.save(app);
-        notificationService.broadcastToUser(
-                owner.getId(),
-                saved.getJobTitle() != null ? saved.getJobTitle() : "New Job",
-                saved.getCompany() != null ? saved.getCompany() : "Unknown Company"
-        );
+        timelineService.recordSubmissionAndInitialEvents(saved);
+        notificationService.recordNewJobNotification(owner, saved, saved.getKanbanCard());
         return ApplicationResponse.from(saved);
     }
 
@@ -126,14 +128,25 @@ public class ApplicationService {
     @Transactional
     public ApplicationResponse updateApplication(Long id, ApplicationRequest request) {
         AppUser app = requireOwnedApplication(id);
+        JobStatus previousStatus = app.getStatus();
+        String prevDate = app.getInterviewDate();
+        String prevTime = app.getInterviewTime();
+
         applyFullFields(app, request);
         syncLinkedKanbanCard(app);
-        return ApplicationResponse.from(appRepository.save(app));
+        AppUser saved = appRepository.save(app);
+
+        timelineService.recordChangesOnUpdate(saved, previousStatus, prevDate, prevTime);
+        clearStaleRemindersIfNeeded(saved, prevDate, prevTime);
+        return ApplicationResponse.from(saved);
     }
 
     @Transactional
     public ApplicationResponse patchApplication(Long id, ApplicationPatchRequest request) {
         AppUser app = requireOwnedApplication(id);
+        JobStatus previousStatus = app.getStatus();
+        String prevDate = app.getInterviewDate();
+        String prevTime = app.getInterviewTime();
 
         if (request.company() != null) {
             if (request.company().isBlank()) {
@@ -162,6 +175,9 @@ public class ApplicationService {
         if (request.interviewDate() != null) {
             app.setInterviewDate(request.interviewDate().trim());
         }
+        if (request.interviewTime() != null) {
+            app.setInterviewTime(request.interviewTime().trim());
+        }
         if (request.notes() != null) {
             app.setNotes(request.notes().trim());
         }
@@ -170,7 +186,10 @@ public class ApplicationService {
             syncLinkedKanbanCard(app);
         }
 
-        return ApplicationResponse.from(appRepository.save(app));
+        AppUser saved = appRepository.save(app);
+        timelineService.recordChangesOnUpdate(saved, previousStatus, prevDate, prevTime);
+        clearStaleRemindersIfNeeded(saved, prevDate, prevTime);
+        return ApplicationResponse.from(saved);
     }
 
     @Transactional
@@ -179,6 +198,7 @@ public class ApplicationService {
         appRepository.delete(app);
     }
 
+    @Transactional(readOnly = true)
     public AppUser requireOwnedApplication(Long id) {
         LoginUser owner = currentUserService.requireCurrentUser();
         AppUser app = appRepository.findById(id)
@@ -197,6 +217,7 @@ public class ApplicationService {
         app.setCoverLetter(sanitizeUploadPath(request.coverLetter()));
         app.setAppLink(trimOrEmpty(request.appLink()));
         app.setInterviewDate(trimOrEmpty(request.interviewDate()));
+        app.setInterviewTime(trimOrEmpty(request.interviewTime()));
         app.setNotes(trimOrEmpty(request.notes()));
         app.setStatus(request.status() != null ? request.status() : JobStatus.APPLIED);
     }
@@ -205,6 +226,20 @@ public class ApplicationService {
         CompUser card = app.getKanbanCard();
         if (card != null) {
             card.setStatus(KanbanStatus.fromJobStatus(app.getStatus()).name());
+        }
+    }
+
+    private void clearStaleRemindersIfNeeded(AppUser app, String prevDate, String prevTime) {
+        String newDate = trimOrEmpty(app.getInterviewDate());
+        String newTime = trimOrEmpty(app.getInterviewTime());
+        String oldDate = trimOrEmpty(prevDate);
+        String oldTime = trimOrEmpty(prevTime);
+
+        if (app.getStatus() == JobStatus.REJECTED
+                || newDate.isEmpty()
+                || !newDate.equals(oldDate)
+                || !newTime.equals(oldTime)) {
+            notificationService.clearUnreadInterviewReminders(app.getId());
         }
     }
 

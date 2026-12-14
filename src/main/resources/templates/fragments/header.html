@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="navbar(activeTab, showHeaderSearch)" class="jt-header" role="banner">
+    <div class="jt-header-left">
+        <a th:href="@{/}" class="jt-brand">
+            <img th:src="@{/images/886e770a-b523-4bc5-b893-a6c2272e507c.png}" alt="JobTracker logo" class="jt-brand-logo">
+            <span data-i18n="nav.brand">JobTracker</span>
+        </a>
+
+        <nav class="jt-nav" aria-label="Primary">
+            <a th:href="@{/}" class="jt-nav-link" th:classappend="${activeTab == 'dashboard'} ? ' active' : ''" data-i18n="nav.dashboard">Dashboard</a>
+            <a th:href="@{/Applications}" class="jt-nav-link" th:classappend="${activeTab == 'applications'} ? ' active' : ''" data-i18n="nav.applications">Applications</a>
+            <a th:href="@{/Companies}" class="jt-nav-link" th:classappend="${activeTab == 'companies'} ? ' active' : ''" data-i18n="nav.companies">Companies</a>
+            <a th:href="@{/Timeline}" class="jt-nav-link" th:classappend="${activeTab == 'timeline'} ? ' active' : ''" data-i18n="nav.timeline">Timeline</a>
+            <a th:href="@{/Settings}" class="jt-nav-link" th:classappend="${activeTab == 'settings'} ? ' active' : ''" data-i18n="nav.settings">Settings</a>
+        </nav>
+    </div>
+
+    <div class="jt-header-actions">
+        <div th:if="${showHeaderSearch}" class="jt-header-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="jt-header-search-input" data-i18n-placeholder="common.search" placeholder="Search">
+        </div>
+
+        <button type="button" id="jt-lang-toggle" class="jt-lang-pill" title="Switch language">EN</button>
+
+        <div class="jt-notif-wrap">
+            <button type="button" id="jt-notif-btn" class="jt-notif-btn" data-i18n-aria="nav.notificationsAria" aria-label="Notifications" aria-expanded="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span id="jt-notif-badge" class="jt-notif-badge" hidden>0</span>
+            </button>
+
+            <div id="jt-notif-panel" class="jt-notif-panel" hidden>
+                <div class="jt-notif-panel-header">
+                    <h3 class="jt-notif-panel-title" data-i18n="notifications.title">Notifications</h3>
+                    <button type="button" id="jt-notif-markall-btn" class="jt-notif-markall-btn" data-i18n="notifications.markAllRead">Mark all read</button>
+                </div>
+                <div id="jt-notif-list" class="jt-notif-list"></div>
+            </div>
+        </div>
+
+        <div class="jt-profile-wrap">
+            <button type="button" id="jt-profile-btn" class="jt-avatar-btn" data-i18n-aria="nav.accountAria" aria-label="Account menu">
+                <img th:src="@{/images/Depth 4, Frame 1.png}" alt="Profile" id="jt-avatar-img">
+            </button>
+            <div id="jt-profile-menu" class="jt-profile-menu" hidden>
+                <p id="jt-profile-email" class="jt-profile-email">user@example.com</p>
+                <p class="jt-profile-role" data-i18n="common.profileRole">Job Seeker</p>
+                <hr class="jt-profile-divider">
+                <a th:href="@{/Settings}" class="jt-profile-menu-btn" style="text-decoration:none;display:block;" data-i18n="nav.settings">Settings</a>
+                <a th:href="@{/Contacts}" class="jt-profile-menu-btn" style="text-decoration:none;display:block;" data-i18n="nav.contacts">Contacts</a>
+                <a th:href="@{/Resources}" class="jt-profile-menu-btn" style="text-decoration:none;display:block;" data-i18n="nav.resources">Resources</a>
+                <button type="button" class="jt-profile-menu-btn jt-profile-menu-btn--danger" onclick="window.jtAuth && window.jtAuth.logout()" data-i18n="common.logout">Logout</button>
+            </div>
+        </div>
+
+        <button type="button" id="jt-nav-toggle" class="jt-nav-toggle" data-i18n-aria="nav.menuAria" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+    </div>
+</header>
+</body>
+</html>

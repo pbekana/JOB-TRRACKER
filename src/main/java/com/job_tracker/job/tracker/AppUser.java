@@ -46,6 +46,9 @@ public class AppUser {
     @Column(name = "interview_date", length = 32)
     private String interviewDate;
 
+    @Column(name = "interview_time", length = 16)
+    private String interviewTime;
+
     @JdbcTypeCode(SqlTypes.LONGVARCHAR)
     @Column(columnDefinition = "TEXT")
     private String notes;
@@ -155,6 +158,14 @@ public class AppUser {
 
     public void setInterviewDate(String interviewDate) {
         this.interviewDate = interviewDate;
+    }
+
+    public String getInterviewTime() {
+        return interviewTime;
+    }
+
+    public void setInterviewTime(String interviewTime) {
+        this.interviewTime = interviewTime;
     }
 
     public String getNotes() {

@@ -17,12 +17,21 @@ public class CurrentUserService {
         this.loginRepository = loginRepository;
     }
 
+    public Long requireCurrentUserId() {
+        return requirePrincipal().getId();
+    }
+
     public LoginUser requireCurrentUser() {
+        AuthenticatedUser principal = requirePrincipal();
+        return loginRepository.findById(principal.getId())
+                .orElseThrow(() -> new BadCredentialsException("Authenticated user not found."));
+    }
+
+    private AuthenticatedUser requirePrincipal() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !(authentication.getPrincipal() instanceof AuthenticatedUser principal)) {
             throw new BadCredentialsException("Authentication is required.");
         }
-        return loginRepository.findById(principal.getId())
-                .orElseThrow(() -> new BadCredentialsException("Authenticated user not found."));
+        return principal;
     }
 }

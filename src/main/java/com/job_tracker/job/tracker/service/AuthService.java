@@ -12,7 +12,11 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.DateTimeException;
+import java.time.ZoneId;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -24,6 +28,7 @@ public class AuthService {
     private final GoogleTokenVerifier googleTokenVerifier;
     private final CurrentUserService currentUserService;
     private final FileStorageService fileStorageService;
+    private final TransactionTemplate transactionTemplate;
 
     public AuthService(
             LoginRepository loginRepository,
@@ -31,7 +36,8 @@ public class AuthService {
             JwtService jwtService,
             GoogleTokenVerifier googleTokenVerifier,
             CurrentUserService currentUserService,
-            FileStorageService fileStorageService
+            FileStorageService fileStorageService,
+            TransactionTemplate transactionTemplate
     ) {
         this.loginRepository = loginRepository;
         this.passwordEncoder = passwordEncoder;
@@ -39,6 +45,7 @@ public class AuthService {
         this.googleTokenVerifier = googleTokenVerifier;
         this.currentUserService = currentUserService;
         this.fileStorageService = fileStorageService;
+        this.transactionTemplate = transactionTemplate;
     }
 
     @Transactional
@@ -71,20 +78,21 @@ public class AuthService {
         return issueAuthResponse(user);
     }
 
-    @Transactional
     public AuthResponse googleLogin(GoogleLoginRequest request) {
         GoogleTokenVerifier.VerifiedGoogleUser verified = googleTokenVerifier.verify(request.idToken());
         String email = normalizeEmail(verified.email());
 
-        LoginUser user = loginRepository.findByEmailIgnoreCase(email)
-                .orElseGet(() -> {
-                    LoginUser created = new LoginUser();
-                    created.setEmail(email);
-                    created.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
-                    created.setAuthProvider(AuthProvider.GOOGLE);
-                    created.setRole("USER");
-                    return loginRepository.save(created);
-                });
+        LoginUser user = transactionTemplate.execute(status ->
+                loginRepository.findByEmailIgnoreCase(email)
+                        .orElseGet(() -> {
+                            LoginUser created = new LoginUser();
+                            created.setEmail(email);
+                            created.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+                            created.setAuthProvider(AuthProvider.GOOGLE);
+                            created.setRole("USER");
+                            return loginRepository.save(created);
+                        })
+        );
 
         return issueAuthResponse(user);
     }
@@ -92,6 +100,28 @@ public class AuthService {
     @Transactional(readOnly = true)
     public UserResponse getCurrentUser() {
         return UserResponse.from(currentUserService.requireCurrentUser());
+    }
+
+    @Transactional
+    public UserResponse updatePreferences(UserPreferencesRequest request) {
+        LoginUser user = currentUserService.requireCurrentUser();
+        if (request.preferredLanguage() != null && !request.preferredLanguage().isBlank()) {
+            String lang = request.preferredLanguage().trim().toLowerCase(Locale.ROOT);
+            if (!lang.equals("en") && !lang.equals("es")) {
+                throw new BadRequestException("Unsupported language. Supported values are 'en' and 'es'.");
+            }
+            user.setPreferredLanguage(lang);
+        }
+        if (request.timezone() != null && !request.timezone().isBlank()) {
+            String rawTz = request.timezone().trim();
+            try {
+                ZoneId zone = ZoneId.of(rawTz);
+                user.setTimezone(zone.getId());
+            } catch (DateTimeException ex) {
+                throw new BadRequestException("Invalid timezone identifier.");
+            }
+        }
+        return UserResponse.from(loginRepository.save(user));
     }
 
     @Transactional

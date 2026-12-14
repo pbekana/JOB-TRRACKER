@@ -10,6 +10,8 @@ public record UserResponse(
         String email,
         AuthProvider authProvider,
         String role,
+        String preferredLanguage,
+        String timezone,
         Instant createdAt
 ) {
     public static UserResponse from(LoginUser user) {
@@ -18,6 +20,8 @@ public record UserResponse(
                 user.getEmail(),
                 user.getAuthProvider(),
                 user.getRole(),
+                user.getPreferredLanguage(),
+                user.getTimezone(),
                 user.getCreatedAt()
         );
     }

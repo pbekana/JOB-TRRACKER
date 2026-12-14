@@ -1,286 +1,33 @@
-.container{
-display: flex;
-flex-direction: column;
-align-items: flex-start;
-padding: 0px;
-position: relative;
-width: 100%;
-min-width: 320px;
-min-height: 100vh;
-height: auto;
-background: #FFFFFF;
+/* Companies / Kanban Board Page Styles */
+body {
+    background-color: var(--jt-bg, #ffffff);
+    color: var(--jt-text, #121417);
 }
-.top{
-/* Depth 2, Frame 0 */
-box-sizing: border-box;
-/* Auto layout */
-display: flex;
-flex-direction: row;
-justify-content: space-between;
-align-items: center;
-padding: 12px 40px;
-width: 100%;
-height: 65px;
-border-bottom: 1px solid #E6E8EB;
-/* Inside auto layout */
-flex: none;
-order: 0;
-align-self: stretch;
-flex-grow: 0;
+
+.kanban-main {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 28px 24px 56px;
+    box-sizing: border-box;
 }
-.left-header{
-display: flex;
-align-items: center;
-width: auto;
-height: auto;
-gap: 32px;
-padding: 0px;
-order: 0;
-flex-grow: 0;
-flex: none;
-}
-.icon{
-display: flex;
-flex-direction: column;
-align-items: flex-start;
-width: auto;
-height: auto;
-order: 0;
-flex-grow: 0;
-flex: none;
-}
-.icon-container{
-display: flex;
-/*width: 16px;
-height: 16px;*/
-flex: none;
-order: 0;
-flex-grow: 1;
-}
-.icon#img{
-width: 16px;
-height: 16px;
-position: absolute;
-left: 0px;
-top: 0px;
-color: #121417;
-}
-.title{
-display: flex;
-flex-direction: column;
-align-items: flex-start;
-padding: 0px;
-width: auto;
-height: auto;
-/* Inside auto layout */
-flex: none;
-order: 1;
-flex-grow: 0;
-}
-#topic{
-/* JobTracker */
-display: flex;
-width: 100px;
-height: 23px;
-font-family: 'Inter';
-font-style: normal;
-font-weight: 700;
-font-size: 18px;
-line-height: 23px;
-letter-spacing: 0px;
-/* identical to box height, or 128% */
-color: #121417;
-/* Inside auto layout */
-flex: none;
-order: 0;
-align-self: stretch;
-flex-grow: 0;
-}
-.right-header{
-display: flex;
-justify-content: flex-end;
-align-items: flex-start;
-width: 1068px;
-height: auto;
-gap: 32px;
-order: 1;
-flex-grow: 1;
-}
-nav{
-display: flex;
-align-items: center;
-width: auto;
-height: 40px;
-gap: 36px;
-order: 0;
-flex-grow: 0;
-flex: none;
-}
-.submit-btn{
+
+.kanban-page-header {
     display: flex;
     align-items: center;
-    width: auto;
-    height: 40px;
-    max-width: 480px;
-    border-radius: 8px;
-    padding-right: 10px;
-    padding-left: 10px;
-    gap: 8px;
-    background: rgba(240, 242, 245, 1);
-    flex: none;
-    flex-grow: 0;
-    order: 1;
-}
-.submit-btn button{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 20px;
-    height: 20px;
-    border: none;
-    flex-grow: 1;
-    flex: none;
-}
-.prof{
-display: flex;
-order: 2;
-}
-.prof-img{
-width: 40px;
-height: 40px;
-border-radius: 20px;
-}
-.secondContainer{
-/* Depth 2, Frame 1 */
-/* Auto layout */
-display: flex;
-flex-direction: row;
-justify-content: center;
-align-items: flex-start;
-padding: 20px 40px;
-width: 100%;
-min-height: 720px;
-height: auto;
-overflow-y: auto;
-overflow-x: hidden;
-box-sizing: border-box;
-order: 1;
-align-self: stretch;
-flex-grow: 1;
-}
-.thirdContainer{
-display: flex;
-flex-direction: column;
-align-items: flex-start;
-padding: 0px;
-width: 100%;
-max-width: 960px;
-height: auto;
-/* Inside auto layout */
-flex: none;
-order: 0;
-align-self: start;
-}
-.app{
-/* Heading row that contains the "My Application" title */
-display: flex;
-flex-direction: row;
-align-items: center;
-padding: 16px;
-width: 100%;
-height: auto;
-min-height: 72px;
-box-sizing: border-box;
-/* Inside auto layout */
-flex: none;
-order: 0;
-align-self: stretch;
-flex-grow: 0;
-}
-#app{
-/* My Applications */
-width: auto;
-height: 40px;
-font-family: 'Inter';
-font-style: normal;
-font-weight: 700;
-font-size: 32px;
-line-height: 40px;
-/* identical to box height, or 125% */
-color: #121417;
-/* Inside auto layout */
-flex: none;
-order: 0;
-align-self: stretch;
-flex-grow: 0;
-}
-.card{
-/* Depth 4, Frame 1 */
-/* Auto layout */
-display: flex;
-flex-direction: column;
-align-items: flex-start;
-padding: 0px 12px;
-width: 100%;
-height: auto;
-flex: none;
-order: 1;
-flex-grow: 1;
-box-sizing: border-box;
-}
-  .card-header {
-    display: flex;
     justify-content: space-between;
-    align-items: center;
-  }
-  .delete-btn {
-    background:transparent;
-    border: none;
-    font-size: 14px;
-    cursor: pointer;
-    color: #888;
-  }
-  .delete-btn:hover {
-    color: red;
-  }
- /* === SETTINGS DROPDOWN === */
- #section {
-   position: absolute;
-   top: 60px;        /* adjust to appear below header */
-   right: 80px;      /* adjust horizontally */
-   background: #fff;
-   border: 1px solid #ccc;
-   border-radius: 10px;
-   padding: 20px;
-   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-   width: 240px;
-   z-index: 1000;    /* ensures it's above the content */
- }
- #section[hidden] {
-   display: none;
- }
- #section h2 {
-   font-size: 18px;
-   margin-bottom: 10px;
- }
-.pprofile{
-position: absolute;
-   top:60px;        /* adjust to appear below header */
-   right: 20px;      /* adjust horizontally */
-   background: #fff;
-   border: 1px solid #ccc;
-   border-radius: 10px;
-   padding: 20px;
-   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-   width: 240px;
-   z-index: 1000;    /* ensures it's above the content */
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
 }
-/* ================================
-   KANBAN BOARD
-   ================================ */
-/* ==============================
-   KANBAN BOARD
-   ============================== */
+
+.kanban-page-title {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
+    color: var(--jt-text);
+}
+
 .detail {
     display: flex;
     flex-direction: row;
@@ -288,139 +35,257 @@ position: absolute;
     gap: 16px;
     width: 100%;
     overflow-x: auto;
-    overflow-y: hidden;
-    padding: 0 16px 20px;
+    padding: 4px 2px 18px;
     box-sizing: border-box;
+    -webkit-overflow-scrolling: touch;
 }
-/* ==============================
-   KANBAN COLUMNS
-   ============================== */
-.tabactive,
-.tabactive1,
-.tabactive3,
-.tabactive4,
-.tabactive5,
-.tabactive6 {
+
+.kanban-col {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    width: 220px;
-    min-width: 220px;
-    flex: 0 0 220px;
+    width: 260px;
+    min-width: 245px;
+    flex: 1 0 245px;
     gap: 12px;
+    padding: 12px;
+    background: var(--jt-surface-subtle);
+    border: 1px solid var(--jt-border);
+    border-radius: 12px;
     box-sizing: border-box;
+    min-height: 220px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-/* ==============================
-   COLUMN HEADERS
-   ============================== */
-.sub-tab,
-.sub-tab1,
-.sub-tab3,
-.sub-tab4,
-.sub-tab5,
-.sub-tab6 {
+
+.kanban-col-header {
     width: 100%;
-    padding: 10px 12px;
-    box-sizing: border-box;
-    background: #f0f2f5;
-    border-radius: 8px;
+    padding: 6px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
 }
-.sub-tab p,
-.sub-tab1 p,
-.sub-tab3 p,
-.sub-tab4 p,
-.sub-tab5 p,
-.sub-tab6 p {
+
+.kanban-col-title {
     margin: 0;
     font-size: 14px;
     font-weight: 700;
-    color: #121417;
+    color: var(--jt-text);
 }
-/* ==============================
-   JOB CARDS
-   ============================== */
+
+.kanban-col-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--jt-text-muted);
+    background: var(--jt-surface);
+    border: 1px solid var(--jt-border);
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+
 .job-card {
     display: flex;
     flex-direction: column;
     width: 100%;
-    box-sizing: border-box;
-    gap: 6px;
+    min-width: 0;
+    gap: 8px;
     padding: 12px;
     margin: 0;
-    background: #ffffff;
-    border: 1px solid #e6e8eb;
-    border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    background: var(--jt-surface);
+    border: 1px solid var(--jt-border);
+    border-radius: 10px;
+    box-shadow: var(--jt-shadow-sm);
     cursor: grab;
+    box-sizing: border-box;
 }
-.job-card img {
-    width: 40px;
-    height: 40px;
+
+.job-card.dragging {
+    opacity: 0.5;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.job-card-img {
+    width: 44px;
+    height: 44px;
+    max-width: 100%;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--jt-border);
+    flex-shrink: 0;
+    background: var(--jt-surface-subtle);
 }
+
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+.card-update-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--jt-border);
+    background: var(--jt-surface-subtle);
+    color: var(--jt-text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.card-update-btn:hover {
+    border-color: var(--jt-primary);
+    color: var(--jt-primary);
+}
+
+.delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--jt-text-muted);
+    padding: 0;
+}
+
+.delete-btn:hover {
+    color: var(--jt-danger);
+    border-color: rgba(220, 38, 38, 0.25);
+    background: rgba(220, 38, 38, 0.08);
+}
+
 .job-card h3 {
     margin: 0;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
-    color: #121417;
+    color: var(--jt-text);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
 }
+
 .job-card .date {
     margin: 0;
-    font-size: 13px;
-    color: #61758a;
+    font-size: 12.5px;
+    color: var(--jt-text-muted);
 }
-.job-card p {
-    margin: 2px 0;
+
+.job-card-notes {
+    margin: 0;
     font-size: 13px;
-    color: #444;
+    line-height: 1.45;
+    color: var(--jt-text-muted);
+    overflow-wrap: anywhere;
 }
-/* ==============================
-   ADD JOB BUTTON
-   ============================== */
+
+.job-card-linked {
+    margin: 2px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--jt-primary);
+    overflow-wrap: anywhere;
+}
+
 .add-job-btn {
     width: 100%;
-    padding: 10px;
-    margin: 0;
-    border: none;
-    border-radius: 6px;
-    background: #f0f2f5;
-    color: #555;
-    font-size: 14px;
+    padding: 10px 12px;
+    margin-top: auto;
+    border: 1px dashed var(--jt-border);
+    border-radius: 8px;
+    background: var(--jt-surface);
+    color: var(--jt-text);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.add-job-btn:hover {
+    border-color: var(--jt-primary);
+    color: var(--jt-primary);
+}
+
+.drag-over {
+    outline: 2px dashed var(--jt-primary);
+    background: rgba(13, 128, 242, 0.08);
+}
+
+/* Image preview block in Kanban modal */
+.kanban-image-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--jt-border);
+    border-radius: 10px;
+    background: var(--jt-surface-subtle);
+}
+
+.kanban-image-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.kanban-image-preview {
+    width: 72px;
+    height: 72px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--jt-border);
+    background: var(--jt-surface);
+    flex-shrink: 0;
+}
+
+.kanban-image-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+    flex: 1 1 180px;
+}
+
+.kanban-upload-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--jt-border);
+    background: var(--jt-surface);
+    color: var(--jt-text);
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
 }
-.add-job-btn:hover {
-    background: #e6e8eb;
+
+.kanban-upload-label:hover {
+    border-color: var(--jt-primary);
+    color: var(--jt-primary);
 }
-/* ===== Dark Mode ===== */
-html.dark-mode body, body.dark-mode { background-color:#1a1a2e; color:#e0e0e0; }
-html.dark-mode .container, body.dark-mode .container,
-html.dark-mode .top, body.dark-mode .top,
-html.dark-mode .thirdContainer, body.dark-mode .thirdContainer { background-color:#16213e; border-color:#2a2a4e; }
-html.dark-mode .job-card, body.dark-mode .job-card { background-color:#0f3460; border-color:#1a4a80; color:#e0e0e0; }
-html.dark-mode #topic, body.dark-mode #topic,
-html.dark-mode #app, body.dark-mode #app,
-html.dark-mode .para-dash, body.dark-mode .para-dash,
-html.dark-mode .para-app, body.dark-mode .para-app,
-html.dark-mode .para-set, body.dark-mode .para-set { color:#e0e0e0; }
-html.dark-mode .sub-tab, body.dark-mode .sub-tab,
-html.dark-mode .sub-tab1, body.dark-mode .sub-tab1,
-html.dark-mode .sub-tab3, body.dark-mode .sub-tab3,
-html.dark-mode .sub-tab4, body.dark-mode .sub-tab4,
-html.dark-mode .sub-tab5, body.dark-mode .sub-tab5,
-html.dark-mode .sub-tab6, body.dark-mode .sub-tab6 { background-color:#0f3460; color:#e0e0e0; }
-/* Card margin after title removed <br> spacers */
-.card {
-    margin-top: 16px;
-}
-/* Drag-and-drop highlight */
-.drag-over {
-    outline: 2px dashed #0D80F2;
-    background: rgba(13, 128, 242, 0.05);
-    border-radius: 8px;
-}
-/* Dragging card feedback */
-.job-card.dragging {
-    opacity: 0.5;
+
+@media (max-width: 640px) {
+    .kanban-main {
+        padding: 18px 12px 44px;
+    }
+
+    .kanban-col {
+        width: 82vw;
+        min-width: 240px;
+        flex: 0 0 82vw;
+    }
 }

@@ -1,6 +1,7 @@
 package com.job_tracker.job.tracker;
 
 import com.job_tracker.job.tracker.service.CurrentUserService;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,8 +22,9 @@ public class DashboardRestController {
     }
 
     @GetMapping("/stats")
+    @Transactional(readOnly = true)
     public Map<String, Long> getStats() {
-        Long ownerId = currentUserService.requireCurrentUser().getId();
+        Long ownerId = currentUserService.requireCurrentUserId();
         Map<String, Long> stats = new HashMap<>();
         stats.put("total", appRepo.countByOwnerId(ownerId));
         stats.put("applied", appRepo.countByOwnerIdAndStatus(ownerId, JobStatus.APPLIED));
