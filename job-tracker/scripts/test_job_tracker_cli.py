@@ -1067,6 +1067,126 @@ class JobTrackerCliTests(unittest.TestCase):
             )
             self.assertEqual(rc, 2, msg=f"Expected exit 2 for time {bad_time!r}")
 
+    # 25. Timezone-aware upcoming interview filtering
+    def test_upcoming_interview_timezone_handling(self) -> None:
+        import datetime as real_datetime
+
+        self.token_file.write_text("file.jwt.token\n", encoding="utf-8")
+
+        # ------------------------------------------------------------------ #
+        # 25a. EAT (UTC+3): UTC 2026-12-14T22:00Z → EAT 2026-12-15T01:00+03
+        # App with interviewDate=2026-12-14 should be EXCLUDED (yesterday in EAT)
+        # App with interviewDate=2026-12-15 should be INCLUDED (today in EAT)
+        # ------------------------------------------------------------------ #
+        eat_today = real_datetime.date(2026, 12, 15)
+        self.server.state.timezone = "Africa/Nairobi"  # type: ignore[attr-defined]
+        self.server.state.pages = [  # type: ignore[attr-defined]
+            {
+                "content": [
+                    {"id": 4, "company": "EAT-Yesterday", "jobTitle": "Dev", "status": "INTERVIEWING", "interviewDate": "2026-12-14"},
+                    {"id": 5, "company": "EAT-Today", "jobTitle": "Dev", "status": "INTERVIEWING", "interviewDate": "2026-12-15"},
+                ],
+                "page": 0, "size": 100, "totalElements": 2, "totalPages": 1, "last": True,
+            }
+        ]
+        with mock.patch.object(cli, "_resolve_today", return_value=eat_today):
+            rc, out, _ = self.run_cli(["list-apps", "--upcoming-interviews", "--json"])
+        self.assertEqual(rc, 0)
+        result = json.loads(out)
+        ids = [a["id"] for a in result["content"]]
+        self.assertNotIn(4, ids, "interviewDate=2026-12-14 should be excluded when today is 2026-12-15 (EAT)")
+        self.assertIn(5, ids, "interviewDate=2026-12-15 should be included when today is 2026-12-15 (EAT)")
+
+        # ------------------------------------------------------------------ #
+        # 25b. UTC user: UTC 2026-12-14T22:00Z → UTC date is 2026-12-14
+        # App with interviewDate=2026-12-14 should be INCLUDED (bug fix verification)
+        # ------------------------------------------------------------------ #
+        utc_today = real_datetime.date(2026, 12, 14)
+        self.server.state.timezone = "UTC"  # type: ignore[attr-defined]
+        self.server.state.pages = [  # type: ignore[attr-defined]
+            {
+                "content": [
+                    {"id": 4, "company": "UTC-Today", "jobTitle": "Dev", "status": "INTERVIEWING", "interviewDate": "2026-12-14"},
+                    {"id": 5, "company": "UTC-Tomorrow", "jobTitle": "Dev", "status": "INTERVIEWING", "interviewDate": "2026-12-15"},
+                ],
+                "page": 0, "size": 100, "totalElements": 2, "totalPages": 1, "last": True,
+            }
+        ]
+        with mock.patch.object(cli, "_resolve_today", return_value=utc_today):
+            rc, out, _ = self.run_cli(["list-apps", "--upcoming-interviews", "--json"])
+        self.assertEqual(rc, 0)
+        result = json.loads(out)
+        ids = [a["id"] for a in result["content"]]
+        self.assertIn(4, ids, "interviewDate=2026-12-14 should be INCLUDED for UTC user when UTC date is 2026-12-14")
+        self.assertIn(5, ids, "interviewDate=2026-12-15 should be included as future date")
+
+        # ------------------------------------------------------------------ #
+        # 25c. Invalid timezone: _resolve_today falls back to UTC, no exception
+        # ------------------------------------------------------------------ #
+        self.server.state.timezone = "Invalid/Zone"  # type: ignore[attr-defined]
+        self.server.state.pages = [  # type: ignore[attr-defined]
+            {
+                "content": [
+                    {"id": 10, "company": "FallbackTest", "jobTitle": "Dev", "status": "INTERVIEWING", "interviewDate": "2099-01-01"},
+                ],
+                "page": 0, "size": 100, "totalElements": 1, "totalPages": 1, "last": True,
+            }
+        ]
+        # Call _resolve_today directly with env set up to verify no exception and returns a date
+        saved_env = os.environ.copy()
+        try:
+            os.environ.update(self.base_env)
+            self.token_file.write_text("file.jwt.token\n", encoding="utf-8")
+            result_date = cli._resolve_today(self.base_url)
+        finally:
+            os.environ.clear()
+            os.environ.update(saved_env)
+        self.assertIsInstance(result_date, real_datetime.date, "_resolve_today must return a date even for invalid timezone")
+        # Also run the full command to confirm it doesn't crash
+        rc, out, _ = self.run_cli(["list-apps", "--upcoming-interviews", "--json"])
+        self.assertEqual(rc, 0)
+
+        # ------------------------------------------------------------------ #
+        # 25d. Preferences endpoint returns HTTP 500: fallback to UTC, no crash
+        # ------------------------------------------------------------------ #
+        self.server.state.mode = "500"  # type: ignore[attr-defined]
+        # With mode=500, /api/auth/me returns 500. _resolve_today must not raise.
+        saved_env = os.environ.copy()
+        try:
+            os.environ.update(self.base_env)
+            self.token_file.write_text("file.jwt.token\n", encoding="utf-8")
+            result_date = cli._resolve_today(self.base_url)
+        finally:
+            os.environ.clear()
+            os.environ.update(saved_env)
+        self.assertIsInstance(result_date, real_datetime.date, "_resolve_today must return a date when preferences fetch fails (500)")
+        self.server.state.mode = "normal"  # type: ignore[attr-defined]
+
+        # ------------------------------------------------------------------ #
+        # 25e. Yesterday / today / tomorrow boundary at UTC 2026-12-15T12:00Z
+        # ------------------------------------------------------------------ #
+        boundary_today = real_datetime.date(2026, 12, 15)
+        self.server.state.timezone = "UTC"  # type: ignore[attr-defined]
+        self.server.state.pages = [  # type: ignore[attr-defined]
+            {
+                "content": [
+                    {"id": 14, "company": "Yesterday", "jobTitle": "Dev", "status": "INTERVIEWING", "interviewDate": "2026-12-14"},
+                    {"id": 15, "company": "Today",     "jobTitle": "Dev", "status": "INTERVIEWING", "interviewDate": "2026-12-15"},
+                    {"id": 16, "company": "Tomorrow",  "jobTitle": "Dev", "status": "INTERVIEWING", "interviewDate": "2026-12-16"},
+                ],
+                "page": 0, "size": 100, "totalElements": 3, "totalPages": 1, "last": True,
+            }
+        ]
+        with mock.patch.object(cli, "_resolve_today", return_value=boundary_today):
+            rc, out, _ = self.run_cli(["list-apps", "--upcoming-interviews", "--json"])
+        self.assertEqual(rc, 0)
+        result = json.loads(out)
+        self.assertEqual(result["totalElements"], 2, "Only today and tomorrow should be included")
+        ids = [a["id"] for a in result["content"]]
+        self.assertNotIn(14, ids, "Yesterday (2026-12-14) must be excluded")
+        self.assertIn(15, ids, "Today (2026-12-15) must be included")
+        self.assertIn(16, ids, "Tomorrow (2026-12-16) must be included")
+
 
 if __name__ == "__main__":
     unittest.main()

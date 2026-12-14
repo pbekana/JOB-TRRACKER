@@ -318,6 +318,7 @@ public class TimelineService {
             Font eventDateFont = new Font(Font.HELVETICA, 9, Font.NORMAL, TEXT_MUTED);
             Font eventDescFont = new Font(Font.HELVETICA, 9, Font.NORMAL, TEXT_DARK);
             Font bulletFont = new Font(Font.HELVETICA, 10, Font.BOLD, BRAND_BLUE);
+            Font markerFont = new Font(Font.ZAPFDINGBATS, 11f, Font.NORMAL, BRAND_BLUE);
 
             Paragraph header = new Paragraph(
                     es ? "JobTracker - Línea de Tiempo de Postulaciones" : "JobTracker - Application Activity Timeline",
@@ -406,7 +407,7 @@ public class TimelineService {
                     TimelineEventResponse ev = events.get(i);
                     boolean isLast = (i == events.size() - 1);
 
-                    PdfPCell markerCell = new PdfPCell(new Phrase(eventMarker(ev.eventType()), bulletFont));
+                    PdfPCell markerCell = new PdfPCell(new Phrase(eventMarker(ev.eventType()), markerFont));
                     markerCell.setBorder(Rectangle.NO_BORDER);
                     markerCell.setPaddingTop(4);
                     markerCell.setPaddingBottom(isLast ? 2 : 6);
@@ -619,12 +620,12 @@ public class TimelineService {
 
     private String eventMarker(TimelineEventType type) {
         return switch (type) {
-            case APPLICATION_SUBMITTED -> "[DOC]";
-            case INTERVIEW_SCHEDULED -> "[CAL]";
-            case INTERVIEW_COMPLETED -> "[INT]";
-            case OFFER_RECEIVED -> "[OFR]";
-            case OFFER_ACCEPTED -> "[OK]";
-            case APPLICATION_REJECTED -> "[X]";
+            case APPLICATION_SUBMITTED -> "\u00DC";  // ➜ heavy right arrow
+            case INTERVIEW_SCHEDULED -> "\u00A0";    // ◆ medium black diamond
+            case INTERVIEW_COMPLETED -> "\u00FC";    // ✔ heavy check mark
+            case OFFER_RECEIVED -> "\u0048";         // ✦ four-pointed star
+            case OFFER_ACCEPTED -> "\u00FC";         // ✔ heavy check mark
+            case APPLICATION_REJECTED -> "\u00FB";   // ✗ heavy ballot X
         };
     }
 

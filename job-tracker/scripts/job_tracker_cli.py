@@ -741,6 +741,20 @@ def cmd_stats(args: argparse.Namespace, base_url: str) -> int:
     return 0
 
 
+def _resolve_today(base_url: str) -> datetime.date:
+    """Return today's date in the user's configured timezone, falling back to UTC."""
+    try:
+        raw = _request_json(base_url, "GET", "/api/auth/me")
+        if isinstance(raw, dict):
+            tz_str = str(raw.get("timezone") or "").strip()
+            if tz_str:
+                tz = zoneinfo.ZoneInfo(tz_str)
+                return datetime.datetime.now(tz=tz).date()
+    except Exception:
+        pass
+    return datetime.datetime.now(tz=datetime.timezone.utc).date()
+
+
 def _filter_upcoming_interviews(apps: list[dict[str, Any]], today: datetime.date | None = None) -> list[dict[str, Any]]:
     ref_today = today or datetime.date.today()
     out: list[dict[str, Any]] = []
@@ -780,6 +794,7 @@ def _fetch_all_upcoming_interviews(
     base_params: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], bool]:
     """Scan server pages sequentially to compute accurate upcoming-interview results."""
+    today = _resolve_today(base_url)
     filtered_all: list[dict[str, Any]] = []
     truncated = False
 
@@ -791,13 +806,13 @@ def _fetch_all_upcoming_interviews(
         resp = _request_json(base_url, "GET", f"/api/applications?{query}")
 
         if isinstance(resp, list):
-            filtered_all.extend(_filter_upcoming_interviews(resp))
+            filtered_all.extend(_filter_upcoming_interviews(resp, today=today))
             break
         if not isinstance(resp, dict) or not isinstance(resp.get("content"), list):
             raise CliRequestError("Unexpected response format from /api/applications.")
 
         batch = resp["content"]
-        filtered_all.extend(_filter_upcoming_interviews(batch))
+        filtered_all.extend(_filter_upcoming_interviews(batch, today=today))
 
         raw_total_pages = resp.get("totalPages")
         total_pages = int(raw_total_pages) if raw_total_pages is not None else 1
