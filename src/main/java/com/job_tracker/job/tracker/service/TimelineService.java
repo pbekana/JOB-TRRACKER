@@ -623,7 +623,7 @@ public class TimelineService {
             case APPLICATION_SUBMITTED -> "\u00DC";  // ➜ heavy right arrow
             case INTERVIEW_SCHEDULED -> "\u00A0";    // ◆ medium black diamond
             case INTERVIEW_COMPLETED -> "\u00FC";    // ✔ heavy check mark
-            case OFFER_RECEIVED -> "\u0048";         // ✦ four-pointed star
+            case OFFER_RECEIVED -> "\u0048";         // ★ black star
             case OFFER_ACCEPTED -> "\u00FC";         // ✔ heavy check mark
             case APPLICATION_REJECTED -> "\u00FB";   // ✗ heavy ballot X
         };

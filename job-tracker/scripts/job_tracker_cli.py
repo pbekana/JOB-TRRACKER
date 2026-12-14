@@ -756,7 +756,7 @@ def _resolve_today(base_url: str) -> datetime.date:
 
 
 def _filter_upcoming_interviews(apps: list[dict[str, Any]], today: datetime.date | None = None) -> list[dict[str, Any]]:
-    ref_today = today or datetime.date.today()
+    ref_today = today if today is not None else datetime.datetime.now(tz=datetime.timezone.utc).date()
     out: list[dict[str, Any]] = []
     for app in apps:
         raw_date = str(app.get("interviewDate") or "").strip()
