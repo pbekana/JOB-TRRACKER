@@ -159,6 +159,10 @@ public class KanbanService {
             }
         }
 
+        if (linkedApp != null && (!partial || request.notes() != null)) {
+            linkedApp.setNotes(request.notes() != null ? request.notes().trim() : "");
+        }
+
         CompUser saved = compRepository.save(card);
         if (linkedApp != null && previousAppStatus != linkedApp.getStatus()) {
             timelineService.recordKanbanStatusChange(linkedApp, previousAppStatus);
