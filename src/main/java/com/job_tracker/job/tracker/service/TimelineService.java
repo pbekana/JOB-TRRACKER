@@ -621,7 +621,7 @@ public class TimelineService {
     private String eventMarker(TimelineEventType type) {
         return switch (type) {
             case APPLICATION_SUBMITTED -> "\u00DC";  // ➜ heavy right arrow
-            case INTERVIEW_SCHEDULED -> "\u00A0";    // ◆ medium black diamond
+            case INTERVIEW_SCHEDULED -> "\u006C";    // ◆ medium black diamond (ZapfDingbats a69, byte 108)
             case INTERVIEW_COMPLETED -> "\u00FC";    // ✔ heavy check mark
             case OFFER_RECEIVED -> "\u0048";         // ★ black star
             case OFFER_ACCEPTED -> "\u00FC";         // ✔ heavy check mark

@@ -1121,28 +1121,99 @@ class JobTrackerCliTests(unittest.TestCase):
         self.assertIn(5, ids, "interviewDate=2026-12-15 should be included as future date")
 
         # ------------------------------------------------------------------ #
-        # 25c. Invalid timezone: _resolve_today falls back to UTC, no exception
+        # 25c. _resolve_today integration: exercises the live API-read path
+        #      against the mock server with a deterministic UTC instant.
+        #
+        # Frozen UTC instant: 2026-12-14T22:00:00Z
+        #   • UTC timezone        → today = 2026-12-14
+        #   • Africa/Nairobi (+3) → today = 2026-12-15  (22:00 UTC = 01:00+03 next day)
         # ------------------------------------------------------------------ #
-        self.server.state.timezone = "Invalid/Zone"  # type: ignore[attr-defined]
-        self.server.state.pages = [  # type: ignore[attr-defined]
-            {
-                "content": [
-                    {"id": 10, "company": "FallbackTest", "jobTitle": "Dev", "status": "INTERVIEWING", "interviewDate": "2099-01-01"},
-                ],
-                "page": 0, "size": 100, "totalElements": 1, "totalPages": 1, "last": True,
-            }
-        ]
-        # Call _resolve_today directly with env set up to verify no exception and returns a date
+        frozen_utc = real_datetime.datetime(2026, 12, 14, 22, 0, 0, tzinfo=real_datetime.timezone.utc)
+
+        def _make_now_side_effect(frozen: real_datetime.datetime):
+            """Return a side_effect for datetime.now that converts `frozen` into the requested tz.
+
+            When the CLI calls ``datetime.datetime.now(tz=tz)``, this side_effect
+            returns the frozen UTC instant shifted into ``tz``, so the resulting
+            ``.date()`` call reflects the correct local date for that timezone.
+            """
+
+            def _now(tz=None):
+                if tz is None:
+                    return frozen
+                # Convert the frozen UTC instant into the requested timezone.
+                return frozen.astimezone(tz)
+
+            return _now
+
         saved_env = os.environ.copy()
         try:
             os.environ.update(self.base_env)
             self.token_file.write_text("file.jwt.token\n", encoding="utf-8")
-            result_date = cli._resolve_today(self.base_url)
+
+            # 25c-i: UTC timezone → returned date must be 2026-12-14
+            self.server.state.timezone = "UTC"  # type: ignore[attr-defined]
+            with mock.patch("job_tracker_cli.datetime") as dt_mock:
+                dt_mock.date = real_datetime.date
+                dt_mock.timezone = real_datetime.timezone
+                dt_mock.datetime.now.side_effect = _make_now_side_effect(frozen_utc)
+                result_date_utc = cli._resolve_today(self.base_url)
+            self.assertEqual(
+                result_date_utc,
+                real_datetime.date(2026, 12, 14),
+                "_resolve_today with UTC timezone and frozen UTC 22:00 must return 2026-12-14",
+            )
+
+            # 25c-ii: Africa/Nairobi (UTC+3) → 22:00 UTC = 01:00+03 next day → 2026-12-15
+            self.server.state.timezone = "Africa/Nairobi"  # type: ignore[attr-defined]
+            with mock.patch("job_tracker_cli.datetime") as dt_mock:
+                dt_mock.date = real_datetime.date
+                dt_mock.timezone = real_datetime.timezone
+                dt_mock.datetime.now.side_effect = _make_now_side_effect(frozen_utc)
+                result_date_eat = cli._resolve_today(self.base_url)
+            self.assertEqual(
+                result_date_eat,
+                real_datetime.date(2026, 12, 15),
+                "_resolve_today with Africa/Nairobi and frozen UTC 22:00 must return 2026-12-15",
+            )
+
+            # 25c-iii: Invalid timezone → ZoneInfoNotFoundError caught → falls back to UTC
+            self.server.state.timezone = "Invalid/Zone"  # type: ignore[attr-defined]
+            with mock.patch("job_tracker_cli.datetime") as dt_mock:
+                dt_mock.date = real_datetime.date
+                dt_mock.timezone = real_datetime.timezone
+                dt_mock.datetime.now.side_effect = _make_now_side_effect(frozen_utc)
+                result_date_invalid = cli._resolve_today(self.base_url)
+            self.assertEqual(
+                result_date_invalid,
+                real_datetime.date(2026, 12, 14),
+                "_resolve_today with invalid timezone must fall back to UTC and return 2026-12-14",
+            )
+
         finally:
             os.environ.clear()
             os.environ.update(saved_env)
-        self.assertIsInstance(result_date, real_datetime.date, "_resolve_today must return a date even for invalid timezone")
-        # Also run the full command to confirm it doesn't crash
+
+        # Also confirm the full list-apps command succeeds when the timezone is invalid.
+        self.server.state.timezone = "Invalid/Zone"  # type: ignore[attr-defined]
+        self.server.state.pages = [  # type: ignore[attr-defined]
+            {
+                "content": [
+                    {
+                        "id": 10,
+                        "company": "FallbackTest",
+                        "jobTitle": "Dev",
+                        "status": "INTERVIEWING",
+                        "interviewDate": "2099-01-01",
+                    },
+                ],
+                "page": 0,
+                "size": 100,
+                "totalElements": 1,
+                "totalPages": 1,
+                "last": True,
+            }
+        ]
         rc, out, _ = self.run_cli(["list-apps", "--upcoming-interviews", "--json"])
         self.assertEqual(rc, 0)
 
@@ -1159,7 +1230,11 @@ class JobTrackerCliTests(unittest.TestCase):
         finally:
             os.environ.clear()
             os.environ.update(saved_env)
-        self.assertIsInstance(result_date, real_datetime.date, "_resolve_today must return a date when preferences fetch fails (500)")
+        self.assertIsInstance(
+            result_date,
+            real_datetime.date,
+            "_resolve_today must return a date when the preferences fetch fails (HTTP 500)",
+        )
         self.server.state.mode = "normal"  # type: ignore[attr-defined]
 
         # ------------------------------------------------------------------ #
