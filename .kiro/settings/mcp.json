@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "agensi": {
+      "url": "https://mcp.agensi.io/mcp/auth",
+      "transport": "streamable-http",
+      "disabled": false
+    }
+  }
+}
+

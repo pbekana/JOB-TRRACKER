@@ -1,0 +1,352 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Job Tracker Standalone Data Schema",
+  "description": "JSON schema for job-tracker-standalone data files (version 1)",
+  "type": "object",
+  "required": ["version", "preferences", "applications", "kanban", "timeline", "notifications", "_meta"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema version. Currently 1 only."
+    },
+    "preferences": {
+      "type": "object",
+      "required": ["preferredLanguage", "timezone"],
+      "additionalProperties": false,
+      "properties": {
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "es"],
+          "description": "User preferred language"
+        },
+        "timezone": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "IANA timezone identifier (e.g., America/New_York, UTC)"
+        }
+      }
+    },
+    "applications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "company", "jobTitle", "status", "createdAt", "updatedAt", "kanbanCardId"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Unique application ID (never reused)"
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "description": "Company name"
+          },
+          "jobTitle": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "description": "Job title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 50000,
+            "default": "",
+            "description": "Job description or notes about the role"
+          },
+          "resume": {
+            "type": "string",
+            "maxLength": 512,
+            "default": "",
+            "description": "Path to resume file"
+          },
+          "coverLetter": {
+            "type": "string",
+            "maxLength": 512,
+            "default": "",
+            "description": "Path to cover letter file"
+          },
+          "appLink": {
+            "type": "string",
+            "maxLength": 1024,
+            "default": "",
+            "description": "Link to job posting (must start with http:// or https://)"
+          },
+          "interviewDate": {
+            "type": "string",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+            "default": "",
+            "description": "Interview date in YYYY-MM-DD format or empty string"
+          },
+          "interviewTime": {
+            "type": "string",
+            "pattern": "^(\\d{2}:\\d{2})?$",
+            "default": "",
+            "description": "Interview time in HH:mm format (24-hour) or empty string"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 20000,
+            "default": "",
+            "description": "Personal notes"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["APPLIED", "INTERVIEWING", "OFFER", "HIRED", "REJECTED"],
+            "description": "Application status"
+          },
+          "kanbanCardId": {
+            "oneOf": [
+              {"type": "integer", "minimum": 1},
+              {"type": "null"}
+            ],
+            "description": "ID of linked Kanban card or null if not linked"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp (ISO 8601 UTC)"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last update timestamp (ISO 8601 UTC)"
+          }
+        }
+      },
+      "description": "Array of job applications"
+    },
+    "kanban": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "status", "createdAt", "updatedAt", "applicationId"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Unique Kanban card ID"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "description": "Card title"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Card date in YYYY-MM-DD format"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 20000,
+            "default": "",
+            "description": "Kanban-specific notes"
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 512,
+            "default": "/images/default-company.png",
+            "description": "Path to image or image URL"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["APPLIED", "PHONE_SCREEN", "INTERVIEWING", "OFFER", "REJECTED", "HIRED"],
+            "description": "Kanban card status"
+          },
+          "applicationId": {
+            "oneOf": [
+              {"type": "integer", "minimum": 1},
+              {"type": "null"}
+            ],
+            "description": "ID of linked application or null if not linked"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp (ISO 8601 UTC)"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last update timestamp (ISO 8601 UTC)"
+          }
+        }
+      },
+      "description": "Array of Kanban board cards"
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "applicationId", "deletedApplication", "eventType", "source", "title", "occurredAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Unique timeline event ID"
+          },
+          "applicationId": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "ID of the associated application"
+          },
+          "deletedApplication": {
+            "type": "boolean",
+            "description": "Whether the application has been deleted"
+          },
+          "eventType": {
+            "type": "string",
+            "enum": ["APPLICATION_SUBMITTED", "INTERVIEW_SCHEDULED", "INTERVIEW_COMPLETED", "OFFER_RECEIVED", "OFFER_ACCEPTED", "APPLICATION_REJECTED"],
+            "description": "Type of timeline event"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["auto", "manual"],
+            "description": "Whether event was auto-generated or manually created"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Event title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": "",
+            "description": "Event description"
+          },
+          "eventDate": {
+            "type": "string",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+            "default": "",
+            "description": "Event date in YYYY-MM-DD format or empty string"
+          },
+          "eventTime": {
+            "oneOf": [
+              {"type": "string", "pattern": "^\\d{2}:\\d{2}$"},
+              {"type": "null"}
+            ],
+            "description": "Event time in HH:mm format or null"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the event was recorded (ISO 8601 UTC)"
+          }
+        }
+      },
+      "description": "Array of timeline events (read-only history)"
+    },
+    "notifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "applicationId", "deletedApplication", "title", "company", "message", "createdAt", "read"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Unique notification ID"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["NEW_JOB", "INTERVIEW_REMINDER_24H"],
+            "description": "Notification type"
+          },
+          "applicationId": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "ID of the associated application"
+          },
+          "deletedApplication": {
+            "type": "boolean",
+            "description": "Whether the application has been deleted"
+          },
+          "kanbanCardId": {
+            "oneOf": [
+              {"type": "integer", "minimum": 1},
+              {"type": "null"}
+            ],
+            "description": "Reserved for future use"
+          },
+          "title": {
+            "type": "string",
+            "description": "Notification title (usually job title)"
+          },
+          "company": {
+            "type": "string",
+            "description": "Company name"
+          },
+          "message": {
+            "type": "string",
+            "description": "Notification message"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the notification was created"
+          },
+          "read": {
+            "type": "boolean",
+            "description": "Whether the notification has been read"
+          },
+          "readAt": {
+            "oneOf": [
+              {"type": "string", "format": "date-time"},
+              {"type": "null"}
+            ],
+            "description": "When the notification was marked as read"
+          }
+        }
+      },
+      "description": "Array of notifications"
+    },
+    "_meta": {
+      "type": "object",
+      "required": ["nextApplicationId", "nextKanbanId", "nextTimelineId", "nextNotificationId", "createdAt", "updatedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "nextApplicationId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Next application ID counter"
+        },
+        "nextKanbanId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Next Kanban card ID counter"
+        },
+        "nextTimelineId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Next timeline event ID counter"
+        },
+        "nextNotificationId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Next notification ID counter"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data file creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp"
+        }
+      },
+      "description": "Metadata and auto-increment counters"
+    }
+  }
+}
